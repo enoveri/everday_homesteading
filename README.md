@@ -24,5 +24,8 @@ This is the design phase. Products are samples in `src/lib/products.json`, and
 the studio's orders, customers and finances are generated in `src/lib/studio/sample.ts`.
 Baskets and studio edits are kept in the browser.
 
-The studio has no sign-in yet. Do not connect real records until sign-in and
-role checks run on the server.
+## Studio sign-in (temporary)
+
+One shared test account, set by the variables in `.env.example`. Copy them to
+`.env.local`. If they are missing, the studio stays locked. Replace this with
+real accounts and server-side role checks before connecting real records.

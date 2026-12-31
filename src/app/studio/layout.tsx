@@ -7,9 +7,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * There is no sign-in yet, so anyone with the link can open these pages.
- * Before real records are connected, check the user's role here and again
- * in every server action.
+ * src/proxy.ts sends signed-out visitors to /sign-in. That is one shared test
+ * account: before real records are connected, check the user's role wherever
+ * data is read and in every server action.
  */
 export default function StudioLayout({ children }: LayoutProps<"/studio">) {
   return (

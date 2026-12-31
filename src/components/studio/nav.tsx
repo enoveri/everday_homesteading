@@ -1,10 +1,11 @@
 "use client";
 
-import { Boxes, ChartLine, ExternalLink, LayoutDashboard, RotateCcw, ShoppingBag, UsersRound, Wallet } from "lucide-react";
+import { Boxes, ChartLine, ExternalLink, LayoutDashboard, LogOut, RotateCcw, ShoppingBag, UsersRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
+import { signOut } from "@/lib/studio/actions";
 import { resetStudio, useStudio } from "@/lib/studio/store";
 
 const links = [
@@ -33,9 +34,16 @@ export function StudioNav() {
     <aside className="z-30 bg-brand-deep text-white max-lg:sticky max-lg:top-0 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col">
       <div className="flex items-center justify-between px-4 pt-3 lg:p-5">
         <Link href="/studio" aria-label="Studio overview"><Logo light /></Link>
-        <Link href="/" className="flex h-11 items-center gap-2 font-semibold lg:hidden">
-          Shop <ExternalLink className="size-4" aria-hidden="true" />
-        </Link>
+        <div className="flex items-center gap-4 lg:hidden">
+          <Link href="/" className="flex h-11 items-center gap-2 font-semibold">
+            Shop <ExternalLink className="size-4" aria-hidden="true" />
+          </Link>
+          <form action={signOut}>
+            <button type="submit" aria-label="Sign out" className="grid size-11 place-items-center rounded-full hover:bg-white/10">
+              <LogOut className="size-5" aria-hidden="true" />
+            </button>
+          </form>
+        </div>
       </div>
       <nav ref={nav} aria-label="Studio" className="no-scrollbar relative flex gap-1 overflow-x-auto px-3 py-2 lg:flex-col">
         {links.map(({ href, label, Icon }) => (
@@ -56,10 +64,16 @@ export function StudioNav() {
           </Link>
         ))}
       </nav>
-      <Link href="/" className="mx-3 mb-4 mt-auto hidden h-11 items-center gap-3 rounded-xl px-3.5 font-semibold hover:bg-white/10 lg:flex">
+      <Link href="/" className="mx-3 mt-auto hidden h-11 items-center gap-3 rounded-xl px-3.5 font-semibold hover:bg-white/10 lg:flex">
         <ExternalLink className="size-5" aria-hidden="true" />
         View the shop
       </Link>
+      <form action={signOut} className="mx-3 mb-4 hidden lg:block">
+        <button type="submit" className="flex h-11 w-full items-center gap-3 rounded-xl px-3.5 font-semibold hover:bg-white/10">
+          <LogOut className="size-5" aria-hidden="true" />
+          Sign out
+        </button>
+      </form>
     </aside>
   );
 }
