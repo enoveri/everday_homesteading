@@ -10,6 +10,14 @@ import type { Product } from "@/lib/types";
 import { Stepper } from "./basket-controls";
 import { EmptyState } from "./empty-state";
 
+/** "Colour Blue, Size M". Lines saved before an option was added show as they are. */
+function describe(product: Product, option: string) {
+  if (!option) return product.unit;
+  const values = option.split(" / ");
+  const names = product.options?.map((o) => o.name) ?? [];
+  return names.length === values.length ? values.map((v, i) => `${names[i]} ${v}`).join(", ") : option;
+}
+
 export function BasketView({ products }: { products: Product[] }) {
   const { basket } = useShop();
   const [notice, setNotice] = useState(false);
@@ -38,7 +46,7 @@ export function BasketView({ products }: { products: Product[] }) {
               </Link>
               <div>
                 <Link href={`/products/${product.slug}`} className="font-semibold leading-snug hover:underline">{product.name}</Link>
-                <p className="text-sm text-muted">{option ? `${product.options?.map((o) => o.name).join(" / ")} ${option}` : product.unit}</p>
+                <p className="text-sm text-muted">{describe(product, option)}</p>
                 {product.soldOut && <p className="text-sm font-bold text-offer">Sold out for now</p>}
                 <p className="mt-1 font-bold">{money(product.price * qty)}</p>
                 {qty > 1 && <p className="text-sm text-muted">{money(product.price)} each</p>}

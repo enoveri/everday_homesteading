@@ -4,6 +4,7 @@ import { Download, ImagePlus, Minus, Plus, Search } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { departments, getDepartment } from "@/lib/catalogue";
+import { coloursOf, withColours } from "@/lib/colours";
 import { downloadCsv } from "@/lib/csv";
 import { count, money, percent, short } from "@/lib/format";
 import { shortDate } from "@/lib/studio/dates";
@@ -11,6 +12,7 @@ import { sum } from "@/lib/studio/metrics";
 import { useInventory, useStudio } from "@/lib/studio/live";
 import type { StockItem } from "@/lib/studio/types";
 import type { DepartmentSlug } from "@/lib/types";
+import { ColourPicker, addColour } from "./colour-picker";
 import { Field, Nothing, PAGE, PageHead, Pager, Panel, Pill, Sheet, Tabs, Tile, button, input, td, th } from "./ui";
 
 const stateOf = (p: StockItem) => (p.hidden ? "Hidden" : p.stock === 0 ? "Out" : p.stock <= p.reorderAt ? "Low" : "In stock");
@@ -34,7 +36,7 @@ export function Inventory() {
   const [editing, setEditing] = useState<StockItem | "new" | null>(null);
 
   const q = query.trim().toLowerCase();
-  const found = products.filter((p) => (!department || p.department === department) && (!q || `${p.name} ${p.aisle}`.toLowerCase().includes(q)));
+  const found = products.filter((p) => (!department || p.department === department) && (!q || `${p.name} ${p.aisle} ${coloursOf(p).join(" ")}`.toLowerCase().includes(q)));
   const shown = found.filter((p) => filter === "All" || stateOf(p) === filter);
   const start = Math.min(page, Math.max(0, Math.ceil(shown.length / PAGE) - 1));
   const live = products.filter((p) => !p.hidden);
@@ -46,8 +48,8 @@ export function Inventory() {
           type="button"
           className={button.plain}
           onClick={() =>
-            downloadCsv("inventory.csv", ["Product", "Department", "Unit", "Stock", "Reorder at", "Cost UGX", "Price UGX", "Status"],
-              shown.map((p) => [p.name, getDepartment(p.department)?.name ?? "", p.unit, p.stock, p.reorderAt, p.cost, p.price, stateOf(p)]))
+            downloadCsv("inventory.csv", ["Product", "Department", "Unit", "Colours", "Stock", "Reorder at", "Cost UGX", "Price UGX", "Status"],
+              shown.map((p) => [p.name, getDepartment(p.department)?.name ?? "", p.unit, coloursOf(p).join(", "), p.stock, p.reorderAt, p.cost, p.price, stateOf(p)]))
           }
         >
           <Download className="size-4" aria-hidden="true" /> Export
@@ -98,6 +100,7 @@ export function Inventory() {
                         <div className="min-w-0">
                           <button type="button" onClick={() => setEditing(p)} className="text-left font-semibold underline-offset-4 hover:underline">{p.name}</button>
                           <p className="text-sm text-muted">{getDepartment(p.department)?.name}, {p.unit}</p>
+                          {coloursOf(p).length > 0 && <p className="text-sm text-muted">{coloursOf(p).join(", ")}</p>}
                           <span className="md:hidden"><Pill>{stateOf(p)}</Pill></span>
                         </div>
                       </div>
@@ -158,6 +161,8 @@ type Save = ReturnType<typeof useInventory>["save"];
 function ProductSheet({ product, save, onClose }: { product: StockItem | null; save: Save; onClose: () => void }) {
   const [saving, setSaving] = useState(false);
   const [images, setImages] = useState(product?.images ?? []);
+  const [colours, setColours] = useState(() => (product ? coloursOf(product) : []));
+  const [typed, setTyped] = useState("");
   const [error, setError] = useState("");
   const number = { type: "number", min: 0, step: 1, required: true, inputMode: "numeric" as const, className: input };
 
@@ -184,7 +189,8 @@ function ProductSheet({ product, save, onClose }: { product: StockItem | null; s
       reorderAt: value("reorderAt"),
       hidden: form.get("live") !== "on",
       images,
-      options: product?.options,
+      // Includes a colour that was typed but not added yet.
+      options: withColours(product?.options, addColour(colours, typed)),
     });
     setSaving(false);
     if (failed) return setError(failed);
@@ -230,6 +236,7 @@ function ProductSheet({ product, save, onClose }: { product: StockItem | null; s
           <Field label="In stock"><input name="stock" defaultValue={product?.stock ?? 0} {...number} /></Field>
           <Field label="Reorder at"><input name="reorderAt" defaultValue={product?.reorderAt ?? 10} {...number} /></Field>
         </div>
+        <ColourPicker colours={colours} onChange={setColours} typed={typed} onType={setTyped} />
         <Field label="Description"><textarea name="description" rows={4} maxLength={600} defaultValue={product?.description} className={`${input} h-auto py-2`} /></Field>
         <label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" name="live" defaultChecked={!product?.hidden} className="size-5 accent-brand" /> Show in the shop</label>
         <p role="alert" className="font-semibold text-offer">{error}</p>

@@ -86,7 +86,15 @@
     "images": [
       "https://cdn.dummyjson.com/product-images/beauty/red-lipstick/1.webp"
     ],
-    "description": "The Red Lipstick is a classic and bold choice for adding a pop of color to your lips. With a creamy and pigmented formula, it provides a vibrant and long-lasting finish."
+    "description": "The Red Lipstick is a classic and bold choice for adding a pop of color to your lips. With a creamy and pigmented formula, it provides a vibrant and long-lasting finish.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Red"
+        ]
+      }
+    ]
   },
   {
     "slug": "red-nail-polish",
@@ -100,7 +108,15 @@
     "images": [
       "https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/1.webp"
     ],
-    "description": "The Red Nail Polish offers a rich and glossy red hue for vibrant and polished nails. With a quick-drying formula, it provides a salon-quality finish at home."
+    "description": "The Red Nail Polish offers a rich and glossy red hue for vibrant and polished nails. With a quick-drying formula, it provides a salon-quality finish at home.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Red"
+        ]
+      }
+    ]
   },
   {
     "slug": "ck-one-eau-de-toilette",
@@ -241,7 +257,15 @@
     "images": [
       "https://cdn.dummyjson.com/product-images/kitchen-accessories/silver-pot-with-glass-cap/1.webp"
     ],
-    "description": "The Silver Pot with Glass Cap is a stylish and functional cookware item for boiling, simmering, and preparing delicious meals. Its glass cap allows you to monitor cooking progress."
+    "description": "The Silver Pot with Glass Cap is a stylish and functional cookware item for boiling, simmering, and preparing delicious meals. Its glass cap allows you to monitor cooking progress.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Silver"
+        ]
+      }
+    ]
   },
   {
     "slug": "electric-stove",
@@ -349,7 +373,15 @@
     "images": [
       "https://cdn.dummyjson.com/product-images/kitchen-accessories/black-whisk/1.webp"
     ],
-    "description": "The Black Whisk is a kitchen essential for whisking and beating ingredients. Its ergonomic handle and sleek design make it a practical and stylish tool."
+    "description": "The Black Whisk is a kitchen essential for whisking and beating ingredients. Its ergonomic handle and sleek design make it a practical and stylish tool.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Black"
+        ]
+      }
+    ]
   },
   {
     "slug": "box-grater",
@@ -363,7 +395,15 @@
     "images": [
       "https://cdn.dummyjson.com/product-images/kitchen-accessories/grater-black/1.webp"
     ],
-    "description": "The Grater in Black is a handy kitchen tool for grating cheese, vegetables, and more. Its sleek design and sharp blades make food preparation efficient and easy."
+    "description": "The Grater in Black is a handy kitchen tool for grating cheese, vegetables, and more. Its sleek design and sharp blades make food preparation efficient and easy.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Black"
+        ]
+      }
+    ]
   },
   {
     "slug": "citrus-squeezer",
@@ -378,7 +418,15 @@
     "images": [
       "https://cdn.dummyjson.com/product-images/kitchen-accessories/citrus-squeezer-yellow/1.webp"
     ],
-    "description": "The Citrus Squeezer in Yellow is a handy tool for extracting juice from citrus fruits. Its vibrant color adds a cheerful touch to your kitchen gadgets."
+    "description": "The Citrus Squeezer in Yellow is a handy tool for extracting juice from citrus fruits. Its vibrant color adds a cheerful touch to your kitchen gadgets.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Yellow"
+        ]
+      }
+    ]
   },
   {
     "slug": "wooden-rolling-pin",
@@ -406,7 +454,15 @@
     "images": [
       "https://cdn.dummyjson.com/product-images/kitchen-accessories/yellow-peeler/1.webp"
     ],
-    "description": "The Yellow Peeler is a handy tool for peeling fruits and vegetables with ease. Its bright yellow color adds a cheerful touch to your kitchen gadgets."
+    "description": "The Yellow Peeler is a handy tool for peeling fruits and vegetables with ease. Its bright yellow color adds a cheerful touch to your kitchen gadgets.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Yellow"
+        ]
+      }
+    ]
   },
   {
     "slug": "bamboo-spatula",
@@ -638,6 +694,12 @@
     "description": "The Blue & Black Check Shirt is a stylish and comfortable men's shirt featuring a classic check pattern. Made from high-quality fabric, it's suitable for both casual and semi-formal occasions.",
     "options": [
       {
+        "name": "Colour",
+        "values": [
+          "Blue and black"
+        ]
+      },
+      {
         "name": "Size",
         "values": [
           "S",
@@ -751,6 +813,12 @@
     "description": "The Blue Frock is a charming and stylish dress for various occasions. With a vibrant blue color and a comfortable design, it adds a touch of elegance to your wardrobe.",
     "options": [
       {
+        "name": "Colour",
+        "values": [
+          "Blue"
+        ]
+      },
+      {
         "name": "Size",
         "values": [
           "S",
@@ -806,6 +874,12 @@
     "description": "The Gray Dress is a versatile and chic option for various occasions. With a neutral gray color, it can be dressed up or down, making it a wardrobe staple for any fashion-forward individual.",
     "options": [
       {
+        "name": "Colour",
+        "values": [
+          "Grey"
+        ]
+      },
+      {
         "name": "Size",
         "values": [
           "S",
@@ -859,6 +933,12 @@
     ],
     "description": "The Black Women's Gown is an elegant and timeless evening gown. With a sleek black design, it's perfect for formal events and special occasions, exuding sophistication and style.",
     "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Black"
+        ]
+      },
       {
         "name": "Size",
         "values": [
@@ -916,7 +996,15 @@
       "https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/2.webp",
       "https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/3.webp"
     ],
-    "description": "The Brown Leather Belt Watch is a stylish timepiece with a classic design. Featuring a genuine leather strap and a sleek dial, it adds a touch of sophistication to your look."
+    "description": "The Brown Leather Belt Watch is a stylish timepiece with a classic design. Featuring a genuine leather strap and a sleek dial, it adds a touch of sophistication to your look.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Brown"
+        ]
+      }
+    ]
   },
   {
     "slug": "green-oval-earrings",
@@ -932,7 +1020,15 @@
       "https://cdn.dummyjson.com/product-images/womens-jewellery/green-oval-earring/2.webp",
       "https://cdn.dummyjson.com/product-images/womens-jewellery/green-oval-earring/3.webp"
     ],
-    "description": "The Green Oval Earring is a stylish and versatile accessory with a unique oval shape. Whether for casual or dressy occasions, its green hue and contemporary design make it a standout piece."
+    "description": "The Green Oval Earring is a stylish and versatile accessory with a unique oval shape. Whether for casual or dressy occasions, its green hue and contemporary design make it a standout piece.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Green"
+        ]
+      }
+    ]
   },
   {
     "slug": "off-white-and-red-sneakers",
@@ -952,6 +1048,12 @@
     ],
     "description": "The Sports Sneakers in Off White and Red combine style and functionality, making them a fashionable choice for sports enthusiasts. The red and off-white color combination adds a bold and energetic touch.",
     "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Off-white and red"
+        ]
+      },
       {
         "name": "Size",
         "values": [
@@ -1011,6 +1113,12 @@
     "description": "The Nike Air Jordan 1 in Red and Black is an iconic basketball sneaker known for its stylish design and high-performance features, making it a favorite among sneaker enthusiasts and athletes.",
     "options": [
       {
+        "name": "Colour",
+        "values": [
+          "Red and black"
+        ]
+      },
+      {
         "name": "Size",
         "values": [
           "40",
@@ -1039,6 +1147,12 @@
     ],
     "description": "The Red Shoes make a bold statement with their vibrant red color. Whether for a party or a casual outing, these shoes add a pop of color and style to your wardrobe.",
     "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Red"
+        ]
+      },
       {
         "name": "Size",
         "values": [
@@ -1069,6 +1183,12 @@
     "description": "The Golden Shoes for Women are a glamorous choice for special occasions. Featuring a golden hue and stylish design, they add a touch of luxury to your outfit.",
     "options": [
       {
+        "name": "Colour",
+        "values": [
+          "Gold"
+        ]
+      },
+      {
         "name": "Size",
         "values": [
           "37",
@@ -1097,6 +1217,12 @@
     "description": "The Black & Brown Slipper is a comfortable and stylish choice for casual wear. Featuring a blend of black and brown colors, it adds a touch of sophistication to your relaxation.",
     "options": [
       {
+        "name": "Colour",
+        "values": [
+          "Black and brown"
+        ]
+      },
+      {
         "name": "Size",
         "values": [
           "37",
@@ -1121,7 +1247,15 @@
       "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/2.webp",
       "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/3.webp"
     ],
-    "description": "The Blue Women's Handbag is a stylish and spacious accessory for everyday use. With a vibrant blue color and multiple compartments, it combines fashion and functionality."
+    "description": "The Blue Women's Handbag is a stylish and spacious accessory for everyday use. With a vibrant blue color and multiple compartments, it combines fashion and functionality.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Blue"
+        ]
+      }
+    ]
   },
   {
     "slug": "leather-handbag",
@@ -1154,7 +1288,15 @@
       "https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/2.webp",
       "https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/3.webp"
     ],
-    "description": "The Women Handbag in Black is a classic and versatile accessory that complements various outfits. With a timeless black color and functional design, it's a must-have in every woman's wardrobe."
+    "description": "The Women Handbag in Black is a classic and versatile accessory that complements various outfits. With a timeless black color and functional design, it's a must-have in every woman's wardrobe.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Black"
+        ]
+      }
+    ]
   },
   {
     "slug": "white-faux-leather-backpack",
@@ -1170,7 +1312,15 @@
       "https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/2.webp",
       "https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/3.webp"
     ],
-    "description": "The White Faux Leather Backpack is a trendy and practical backpack for the modern woman. With a sleek white design and ample storage space, it's perfect for both casual and on-the-go styles."
+    "description": "The White Faux Leather Backpack is a trendy and practical backpack for the modern woman. With a sleek white design and ample storage space, it's perfect for both casual and on-the-go styles.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "White"
+        ]
+      }
+    ]
   },
   {
     "slug": "airpods-max-silver",
@@ -1185,7 +1335,15 @@
     "images": [
       "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp"
     ],
-    "description": "The Apple AirPods Max in Silver are premium over-ear headphones with high-fidelity audio, adaptive EQ, and active noise cancellation. Experience immersive sound in style."
+    "description": "The Apple AirPods Max in Silver are premium over-ear headphones with high-fidelity audio, adaptive EQ, and active noise cancellation. Experience immersive sound in style.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Silver"
+        ]
+      }
+    ]
   },
   {
     "slug": "airpods",
@@ -1296,7 +1454,15 @@
       "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/2.webp",
       "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/3.webp"
     ],
-    "description": "The MacBook Pro 14 Inch in Space Grey is a powerful and sleek laptop, featuring Apple's M1 Pro chip for exceptional performance and a stunning Retina display."
+    "description": "The MacBook Pro 14 Inch in Space Grey is a powerful and sleek laptop, featuring Apple's M1 Pro chip for exceptional performance and a stunning Retina display.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Space grey"
+        ]
+      }
+    ]
   },
   {
     "slug": "dell-xps-13",
@@ -1346,7 +1512,15 @@
       "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/3.webp",
       "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/4.webp"
     ],
-    "description": "The iPad Mini 2021 in Starlight is a compact and powerful tablet from Apple. Featuring a stunning Retina display, powerful A-series chip, and a sleek design, it offers a premium tablet experience."
+    "description": "The iPad Mini 2021 in Starlight is a compact and powerful tablet from Apple. Featuring a stunning Retina display, powerful A-series chip, and a sleek design, it offers a premium tablet experience.",
+    "options": [
+      {
+        "name": "Colour",
+        "values": [
+          "Starlight"
+        ]
+      }
+    ]
   },
   {
     "slug": "iphone-charger",

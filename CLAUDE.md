@@ -1,0 +1,25 @@
+# Everyday Homesteading
+
+Online supermarket for Uganda (prices in whole UGX) with an admin studio at `/studio`. No garden products or food.
+Next.js 16 (Cache Components), React 19, Tailwind 4, Neon Postgres, hosted on Vercel. Use npm.
+
+## Rules
+- This repository is public. Never commit, print or paste `.env*` values. Names are in `.env.example`.
+- Don't commit or push unless asked. Work on a feature branch, never directly on `main`.
+- `design-phase` has been Vercel's production branch: pushing to it updates the live site. Check before pushing.
+- Before saying a change is done, run `npx eslint src`, `npx tsc --noEmit` and `npm run build`.
+- Keep changes small, reuse what is there, and explain briefly.
+
+## How it fits together
+- `src/lib/db.ts` reads products from Neon. Without `DATABASE_URL` the app uses `src/lib/products.json`, so it builds and runs with no secrets.
+- `src/lib/studio/inventory-actions.ts` holds the server actions. Each one checks the session and validates its input.
+- Product pages are cached with the `products` tag. After a change, the first visit can still show the old page.
+- Colours are the product option named "Colour" (`src/lib/colours.ts`), stored with sizes in `products.options`.
+- Orders, customers, team and finances in the studio are still samples (`src/lib/studio/sample.ts`).
+- Studio sign-in is one shared test account set by the `STUDIO_` variables.
+
+## Still to do
+1. Google sign-in and One Tap for customers. Waiting for a Google Cloud OAuth client.
+2. Checkout and real orders. Payment methods are not decided yet.
+3. Staff accounts with roles, replacing the shared studio account.
+4. A separate Neon branch for previews, so testing can't change the real shop.

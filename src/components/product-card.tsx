@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { Plus, Star } from "lucide-react";
 import { count, money, percentOff } from "@/lib/format";
 import { defaultOption } from "@/lib/catalogue";
+import { coloursOf } from "@/lib/colours";
 import type { Product } from "@/lib/types";
 import { QuickAdd, SaveButton } from "./basket-controls";
+import { Swatch } from "./swatch";
 
 export function ProductCard({
   product,
@@ -14,6 +16,7 @@ export function ProductCard({
   className?: string;
 }) {
   const { slug, name, unit, price, was, rating, ratings, images } = product;
+  const colours = coloursOf(product);
   return (
     <article className={`group relative ${className}`}>
       <div className="relative aspect-square overflow-hidden rounded-[22px] bg-white ring-1 ring-line">
@@ -38,6 +41,13 @@ export function ProductCard({
           </Link>
         </h3>
         <p className="mt-0.5 text-[13px] text-muted">{unit}</p>
+        {colours.length > 0 && (
+          <p className="mt-1 flex items-center gap-1 text-[13px] text-muted">
+            <span className="sr-only">{colours.length === 1 ? "Colour:" : "Colours:"} {colours.join(", ")}</span>
+            {colours.slice(0, 5).map((c) => <Swatch key={c} name={c} className="size-3.5" />)}
+            <span aria-hidden="true" className="ml-0.5 truncate">{colours.length === 1 ? colours[0] : `${colours.length} colours`}</span>
+          </p>
+        )}
         <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
           <span className={`font-bold ${was ? "text-offer" : ""}`}>{money(price)}</span>
           {was && (
@@ -59,6 +69,10 @@ export function ProductCard({
         <div className="pointer-events-auto absolute bottom-2.5 right-2.5">
           {product.soldOut ? (
             <span className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-bold text-white">Sold out</span>
+          ) : colours.length > 1 ? (
+            <Link href={`/products/${slug}`} aria-label={`Choose a colour for ${name}`} className="grid size-11 place-items-center rounded-full bg-white text-ink shadow-float transition-colors hover:bg-brand hover:text-white">
+              <Plus className="size-5" strokeWidth={2.4} />
+            </Link>
           ) : (
             <QuickAdd slug={slug} name={name} option={defaultOption(product)} />
           )}

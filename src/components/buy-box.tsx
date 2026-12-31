@@ -3,9 +3,11 @@
 import { Share } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { isColour } from "@/lib/colours";
 import { addToBasket, useShop } from "@/lib/shop-store";
 import type { Product } from "@/lib/types";
 import { SaveButton, Stepper } from "./basket-controls";
+import { Swatch } from "./swatch";
 
 export function BuyBox({ product }: { product: Product }) {
   const [picked, setPicked] = useState(() => (product.options ?? []).map((o) => o.values[0]));
@@ -28,14 +30,16 @@ export function BuyBox({ product }: { product: Product }) {
 
   return (
     <div className="mt-6">
-      {product.options?.map((o, i) => (
+      {product.options?.map((o, i) => isColour(o) && o.values.length === 1 ? (
+        <p key={o.name} className="mb-5 flex items-center gap-2"><span className="font-bold">{o.name}</span> <Swatch name={o.values[0]} /> {o.values[0]}</p>
+      ) : (
         <fieldset key={o.name} className="mb-5">
           <legend className="mb-2"><span className="font-bold">{o.name}</span> {picked[i]}</legend>
           <div className="flex flex-wrap gap-2">
             {o.values.map((value) => (
               <label key={value} className="cursor-pointer">
                 <input type="radio" name={`${product.slug}-${o.name}`} value={value} checked={picked[i] === value} onChange={() => setPicked(picked.map((v, j) => (j === i ? value : v)))} className="peer sr-only" />
-                <span className="grid h-11 min-w-12 place-items-center rounded-full bg-white px-4 font-semibold shadow-float ring-ink peer-checked:ring-2 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand">{value}</span>
+                <span className="flex h-11 min-w-12 items-center justify-center gap-2 rounded-full bg-white px-4 font-semibold shadow-float ring-ink peer-checked:ring-2 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand">{isColour(o) && <Swatch name={value} className="size-5" />}{value}</span>
               </label>
             ))}
           </div>

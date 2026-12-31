@@ -1,3 +1,4 @@
+import { coloursOf } from "./colours";
 import data from "./products.json";
 import type { Department, Edit, Product } from "./types";
 
@@ -53,7 +54,7 @@ export function searchProducts(products: Product[], query: string) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return products;
   return products.filter((p) => {
-    const text = [p.name, p.aisle, getDepartment(p.department)?.name, p.description].join(" ").toLowerCase();
+    const text = [p.name, p.aisle, getDepartment(p.department)?.name, p.description, ...coloursOf(p)].join(" ").toLowerCase();
     return words.every((w) => text.includes(w) || (w.length > 3 && w.endsWith("s") && text.includes(w.slice(0, -1))));
   });
 }
