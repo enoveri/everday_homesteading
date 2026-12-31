@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { PreviewNote, StudioNav } from "@/components/studio/nav";
 import { readInventory, sql } from "@/lib/db";
@@ -35,6 +36,7 @@ export default function StudioLayout({ children }: LayoutProps<"/studio">) {
 
 async function WithInventory({ children }: { children: React.ReactNode }) {
   if (!sql) return <LiveInventory value={null}>{children}</LiveInventory>;
+  await connection(); // The session check reads the clock, so it needs a real request.
   if (!validSession((await cookies()).get(SESSION_COOKIE)?.value)) redirect("/sign-in");
   return <LiveInventory value={await readInventory(sql)}>{children}</LiveInventory>;
 }
