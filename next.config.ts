@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     ],
   },
   turbopack: {
+    // Other projects sit in the parent folder, so name this one explicitly.
+    root: process.cwd(),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
