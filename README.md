@@ -1,0 +1,28 @@
+# Everyday Homesteading
+
+Online store and admin studio, built with Next.js 16, React 19 and Tailwind 4.
+
+```bash
+npm install
+npm run dev
+```
+
+- Shop: http://localhost:3000
+- Studio: http://localhost:3000/studio
+
+## Checks
+
+```bash
+npx eslint src
+npx tsc --noEmit
+npm run build
+```
+
+## Status
+
+This is the design phase. Products are samples in `src/lib/products.json`, and
+the studio's orders, customers and finances are generated in `src/lib/studio/sample.ts`.
+Baskets and studio edits are kept in the browser.
+
+The studio has no sign-in yet. Do not connect real records until sign-in and
+role checks run on the server.

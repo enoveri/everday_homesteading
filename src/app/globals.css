@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #fff8ed;
+  --color-ink: #1c2118;
+  --color-muted: #625f50;
+  --color-line: #ebe0cc;
+  --color-soft: #f7ecd9;
+  --color-brand: #366c4c;
+  --color-brand-deep: #244a35;
+  --color-olive: #566838;
+  --color-sun: #fdef6a;
+  --color-offer: #7a1535;
+  --font-badge: var(--font-baloo), var(--font-hanken), sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --shadow-float: 0 1px 2px rgb(17 20 15 / 0.06), 0 4px 14px rgb(17 20 15 / 0.07);
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3.6vw, 48px);
+}
+
+/* Horizontal shelf that bleeds to the screen edge but starts on the grid. */
+@utility rail {
+  /* Keeps screen-reader-only text inside the scroll area. */
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding-inline: max(clamp(16px, 3.6vw, 48px), calc((100vw - 1360px) / 2 + 48px));
+  scroll-padding-inline: max(clamp(16px, 3.6vw, 48px), calc((100vw - 1360px) / 2 + 48px));
+  & > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+@utility no-scrollbar {
+  position: relative;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
