@@ -8,7 +8,7 @@ import { downloadCsv } from "@/lib/csv";
 import { count, money, percent, short } from "@/lib/format";
 import { shortDate } from "@/lib/studio/dates";
 import { sum } from "@/lib/studio/metrics";
-import { adjustStock, saveProduct, useStudio } from "@/lib/studio/store";
+import { useInventory, useStudio } from "@/lib/studio/live";
 import type { StockItem } from "@/lib/studio/types";
 import type { DepartmentSlug } from "@/lib/types";
 import { Field, Nothing, PAGE, PageHead, Pager, Panel, Pill, Sheet, Tabs, Tile, button, input, td, th } from "./ui";
@@ -25,7 +25,8 @@ function Thumb({ product }: { product: StockItem }) {
 }
 
 export function Inventory() {
-  const { products, movements } = useStudio();
+  const { movements } = useStudio();
+  const { products, error, adjust, save } = useInventory();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [department, setDepartment] = useState("");
   const [query, setQuery] = useState("");
@@ -53,6 +54,7 @@ export function Inventory() {
         </button>
         <button type="button" className={button.primary} onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden="true" /> Add product</button>
       </PageHead>
+      <p role="alert" className="font-semibold text-offer">{error}</p>
       <div className="mb-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Tile label="Products on sale" value={count(live.length)} />
         <Tile label="Stock value at cost" value={`UGX ${short(sum(products.map((p) => p.cost * p.stock)))}`} />
@@ -103,9 +105,9 @@ export function Inventory() {
                     <td className={`${td} hidden md:table-cell`}><Pill>{stateOf(p)}</Pill></td>
                     <td className={td}>
                       <div className="mx-auto flex w-fit items-center rounded-xl ring-1 ring-line">
-                        <button type="button" disabled={!p.stock} aria-label={`Take one ${p.name} out of stock`} onClick={() => adjustStock(p.slug, -1, "Adjusted by hand")} className="grid size-10 place-items-center rounded-l-xl hover:bg-soft disabled:opacity-40"><Minus className="size-4" /></button>
+                        <button type="button" disabled={!p.stock} aria-label={`Take one ${p.name} out of stock`} onClick={() => adjust(p.slug, -1)} className="grid size-10 place-items-center rounded-l-xl hover:bg-soft disabled:opacity-40"><Minus className="size-4" /></button>
                         <span className="w-10 text-center font-bold tabular-nums">{p.stock}</span>
-                        <button type="button" aria-label={`Add one ${p.name} to stock`} onClick={() => adjustStock(p.slug, 1, "Adjusted by hand")} className="grid size-10 place-items-center rounded-r-xl hover:bg-soft"><Plus className="size-4" /></button>
+                        <button type="button" aria-label={`Add one ${p.name} to stock`} onClick={() => adjust(p.slug, 1)} className="grid size-10 place-items-center rounded-r-xl hover:bg-soft"><Plus className="size-4" /></button>
                       </div>
                     </td>
                     <td className={`${td} hidden whitespace-nowrap text-right tabular-nums sm:table-cell`}>
@@ -134,7 +136,7 @@ export function Inventory() {
           ))}
         </ul>
       </Panel>
-      {editing && <ProductSheet product={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+      {editing && <ProductSheet save={save} product={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
     </>
   );
 }
@@ -151,12 +153,15 @@ async function readPhoto(file: File) {
   return canvas.toDataURL("image/webp", 0.8);
 }
 
-function ProductSheet({ product, onClose }: { product: StockItem | null; onClose: () => void }) {
+type Save = ReturnType<typeof useInventory>["save"];
+
+function ProductSheet({ product, save, onClose }: { product: StockItem | null; save: Save; onClose: () => void }) {
+  const [saving, setSaving] = useState(false);
   const [images, setImages] = useState(product?.images ?? []);
   const [error, setError] = useState("");
   const number = { type: "number", min: 0, step: 1, required: true, inputMode: "numeric" as const, className: input };
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const text = (name: string) => String(form.get(name) ?? "").trim();
@@ -165,7 +170,8 @@ function ProductSheet({ product, onClose }: { product: StockItem | null; onClose
     const was = text("was") ? value("was") : undefined;
     if (!text("name")) return setError("Give the product a name.");
     if (was !== undefined && was !== 0 && was <= price) return setError("The price before the offer must be higher than the price now.");
-    saveProduct(product?.slug ?? null, {
+    setSaving(true);
+    const failed = await save(product, {
       name: text("name"),
       department: text("department") as DepartmentSlug,
       aisle: text("aisle") || "General",
@@ -180,6 +186,8 @@ function ProductSheet({ product, onClose }: { product: StockItem | null; onClose
       images,
       options: product?.options,
     });
+    setSaving(false);
+    if (failed) return setError(failed);
     onClose();
   }
 
@@ -226,7 +234,7 @@ function ProductSheet({ product, onClose }: { product: StockItem | null; onClose
         <label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" name="live" defaultChecked={!product?.hidden} className="size-5 accent-brand" /> Show in the shop</label>
         <p role="alert" className="font-semibold text-offer">{error}</p>
         <div className="mt-auto flex gap-2">
-          <button type="submit" className={`${button.primary} flex-1`}>{product ? "Save changes" : "Add product"}</button>
+          <button type="submit" disabled={saving} className={`${button.primary} flex-1`}>{saving ? "Saving" : product ? "Save changes" : "Add product"}</button>
           <button type="button" className={button.plain} onClick={onClose}>Close</button>
         </div>
       </form>

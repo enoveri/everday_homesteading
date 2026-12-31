@@ -47,17 +47,21 @@ export function ProductCard({
             </s>
           )}
         </p>
-        <p className="mt-1 flex items-center gap-1 text-[13px] text-muted">
+        {ratings > 0 && <p className="mt-1 flex items-center gap-1 text-[13px] text-muted">
           <Star className="size-3.5 fill-ink text-ink" aria-hidden="true" />
           <span className="font-semibold text-ink">{rating.toFixed(1)}</span> ({count(ratings)})
-        </p>
+        </p>}
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 aspect-square">
         <div className="pointer-events-auto absolute right-2.5 top-2.5 transition-opacity focus-within:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100">
           <SaveButton slug={slug} name={name} />
         </div>
         <div className="pointer-events-auto absolute bottom-2.5 right-2.5">
-          <QuickAdd slug={slug} name={name} option={defaultOption(product)} />
+          {product.soldOut ? (
+            <span className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-bold text-white">Sold out</span>
+          ) : (
+            <QuickAdd slug={slug} name={name} option={defaultOption(product)} />
+          )}
         </div>
       </div>
     </article>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { count, money, short } from "@/lib/format";
 import { change, dailyRevenue, periods, ranked, summarise, totalBy, within } from "@/lib/studio/metrics";
 import { shortDate } from "@/lib/studio/dates";
-import { useStudio } from "@/lib/studio/store";
+import { useStudio } from "@/lib/studio/live";
 import { BarList, Spark, TrendChart } from "./charts";
 import { Delta, PageHead, Panel, Pill, RangePicker, Tile, td, th } from "./ui";
 

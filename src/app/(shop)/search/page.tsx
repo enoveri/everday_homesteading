@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/product-grid";
 import { departments, searchProducts } from "@/lib/catalogue";
+import { liveProducts } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Search" };
 
@@ -19,7 +20,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 async function Results({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
   const { q } = await searchParams;
   const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
-  const results = searchProducts(query);
+  const results = searchProducts(await liveProducts(), query);
   return (
     <>
       <h1 className="text-4xl font-extrabold tracking-[-0.04em]">{query ? `“${query}”` : "Search the shop"}</h1>

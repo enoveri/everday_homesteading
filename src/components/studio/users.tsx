@@ -6,7 +6,8 @@ import { downloadCsv } from "@/lib/csv";
 import { count, money, percent } from "@/lib/format";
 import { longDate, shortDate } from "@/lib/studio/dates";
 import { isSale } from "@/lib/studio/metrics";
-import { saveStaff, useStudio } from "@/lib/studio/store";
+import { useStudio } from "@/lib/studio/live";
+import { saveStaff } from "@/lib/studio/store";
 import { ROLES, type Customer, type Order, type Role, type Staff } from "@/lib/studio/types";
 import { Field, Nothing, PAGE, PageHead, Pager, Panel, Pill, Sheet, Tabs, Tile, button, input, td, th } from "./ui";
 

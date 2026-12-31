@@ -5,7 +5,7 @@ import { count, money, percent, short } from "@/lib/format";
 import { weekday } from "@/lib/studio/dates";
 import { change, dailyRevenue, periods, ranked, sum, summarise, totalBy, within, type Period } from "@/lib/studio/metrics";
 import { sampleTraffic } from "@/lib/studio/sample";
-import { useStudio } from "@/lib/studio/store";
+import { useStudio } from "@/lib/studio/live";
 import { BarList, BusyGrid, TrendChart } from "./charts";
 import { Delta, PageHead, Panel, RangePicker, Tile, td, th } from "./ui";
 

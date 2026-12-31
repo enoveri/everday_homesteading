@@ -36,6 +36,7 @@ export type Product = {
   images: string[];
   description: string;
   options?: ProductOption[];
+  soldOut?: boolean;
 };
 
 /** A promotional banner drawn from product cut-outs on flat colour. */

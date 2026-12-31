@@ -3,7 +3,8 @@
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { percent } from "@/lib/format";
-import { setRange, useStudio } from "@/lib/studio/store";
+import { useStudio } from "@/lib/studio/live";
+import { setRange } from "@/lib/studio/store";
 import { RANGES, type OrderStatus } from "@/lib/studio/types";
 
 export const button = {

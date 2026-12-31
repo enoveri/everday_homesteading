@@ -7,21 +7,24 @@ import { DepartmentBadge } from "@/components/department-badge";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductCard } from "@/components/product-card";
 import { Shelf } from "@/components/shelf";
-import { byDepartment, getDepartment, getProduct, products } from "@/lib/catalogue";
+import { byDepartment, getDepartment } from "@/lib/catalogue";
+import { liveProducts } from "@/lib/db";
 import { count, money, percentOff } from "@/lib/format";
 
-export const generateStaticParams = () => products.map(({ slug }) => ({ slug }));
+const getProduct = async (slug: string) => (await liveProducts()).find((p) => p.slug === slug);
+
+export const generateStaticParams = async () => (await liveProducts()).map(({ slug }) => ({ slug }));
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
-  const product = getProduct((await params).slug);
+  const product = await getProduct((await params).slug);
   return { title: product?.name, description: product?.description };
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
-  const product = getProduct((await params).slug);
+  const product = await getProduct((await params).slug);
   if (!product) notFound();
   const department = getDepartment(product.department)!;
-  const related = byDepartment(product.department).filter((p) => p.slug !== product.slug);
+  const related = byDepartment(await liveProducts(), product.department).filter((p) => p.slug !== product.slug);
 
   return (
     <>
@@ -34,11 +37,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           </Link>
           <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-[-0.03em] md:text-4xl">{product.name}</h1>
           <p className="mt-1 text-muted">{product.unit}</p>
-          <p className="mt-2 flex items-center gap-1.5">
+          {product.ratings > 0 && <p className="mt-2 flex items-center gap-1.5">
             <Star className="size-4 fill-ink" aria-hidden="true" />
             <span className="font-bold">{product.rating.toFixed(1)}</span>
             <span className="text-muted">from {count(product.ratings)} ratings</span>
-          </p>
+          </p>}
           <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-bold">
             <span className={product.was ? "text-offer" : ""}>{money(product.price)}</span>
             {product.was && (

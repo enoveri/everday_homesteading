@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { signOut } from "@/lib/studio/actions";
-import { resetStudio, useStudio } from "@/lib/studio/store";
+import { useStudio } from "@/lib/studio/live";
+import { resetStudio } from "@/lib/studio/store";
 
 const links = [
   { href: "/studio", label: "Overview", Icon: LayoutDashboard },
@@ -79,12 +80,16 @@ export function StudioNav() {
 }
 
 export function PreviewNote() {
-  const { changed } = useStudio();
+  const { changed, live } = useStudio();
   const [asking, setAsking] = useState(false);
   return (
     <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-sun px-4 py-2 text-ink">
       <p className="min-w-0 flex-1 basis-64">
-        <b>Preview.</b> Records are samples up to 31 Dec 2026. Your changes stay in this browser and don&apos;t reach the shop yet.
+        {live ? (
+          <><b>Products and stock are live in the shop.</b> Orders, customers and finances are still samples, and changes to them stay in this browser.</>
+        ) : (
+          <><b>Preview.</b> Records are samples up to 31 Dec 2026. Your changes stay in this browser and don&apos;t reach the shop yet.</>
+        )}
       </p>
       {changed && (
         <button

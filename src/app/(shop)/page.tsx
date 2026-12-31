@@ -6,22 +6,27 @@ import { EditCard } from "@/components/edit-card";
 import { Hero } from "@/components/hero";
 import { ProductCard } from "@/components/product-card";
 import { Shelf } from "@/components/shelf";
-import { byDepartment, departments, edits, essentials, heroSlides, offers } from "@/lib/catalogue";
+import { byDepartment, departments, edits, essentials, heroSlides } from "@/lib/catalogue";
+import { liveProducts } from "@/lib/db";
 
 const card = "w-[44vw] max-w-[210px]";
 
-export default function Home() {
+export default async function Home() {
+  const products = await liveProducts();
+  const offers = products.filter((p) => p.was);
   return (
     <>
       <h1 className="sr-only">Everyday Homesteading</h1>
       <DepartmentBar />
       <Hero slides={heroSlides} />
       <div className="mt-12 space-y-16">
-        <Shelf title="This week's offers" href="/offers">
-          {offers.map((p) => <ProductCard key={p.slug} product={p} className={card} />)}
-        </Shelf>
+        {offers.length > 0 && (
+          <Shelf title="This week's offers" href="/offers">
+            {offers.map((p) => <ProductCard key={p.slug} product={p} className={card} />)}
+          </Shelf>
+        )}
         <Shelf title="Walk the aisles" href="/departments">
-          {departments.map((d) => <DepartmentCard key={d.slug} department={d} />)}
+          {departments.map((d) => <DepartmentCard key={d.slug} department={d} products={products} />)}
         </Shelf>
         <DepartmentPicker
           items={departments.map((d) => ({
@@ -30,7 +35,7 @@ export default function Home() {
             panel: (
               <>
                 <div className="rail gap-3 pb-2">
-                  {byDepartment(d.slug).map((p) => <ProductCard key={p.slug} product={p} className={card} />)}
+                  {byDepartment(products, d.slug).map((p) => <ProductCard key={p.slug} product={p} className={card} />)}
                 </div>
                 <div className="mt-6 text-center">
                   <Link href={`/departments/${d.slug}`} className="inline-flex h-12 items-center rounded-full bg-ink px-6 font-bold text-white hover:bg-brand">Shop all {d.name.toLowerCase()}</Link>
@@ -46,7 +51,7 @@ export default function Home() {
           </div>
         </section>
         <Shelf title="Everyday essentials" href="/departments/home">
-          {essentials.map((p) => <ProductCard key={p.slug} product={p} className={card} />)}
+          {products.filter((p) => essentials.includes(p.slug)).map((p) => <ProductCard key={p.slug} product={p} className={card} />)}
         </Shelf>
       </div>
     </>

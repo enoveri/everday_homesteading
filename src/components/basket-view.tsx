@@ -4,17 +4,17 @@ import { ShoppingBasket, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { getProduct } from "@/lib/catalogue";
 import { money } from "@/lib/format";
 import { setQty, useShop } from "@/lib/shop-store";
+import type { Product } from "@/lib/types";
 import { Stepper } from "./basket-controls";
 import { EmptyState } from "./empty-state";
 
-export function BasketView() {
+export function BasketView({ products }: { products: Product[] }) {
   const { basket } = useShop();
   const [notice, setNotice] = useState(false);
   const lines = basket.flatMap((line) => {
-    const product = getProduct(line.slug);
+    const product = products.find((p) => p.slug === line.slug);
     return product ? [{ ...line, product }] : [];
   });
 
@@ -39,6 +39,7 @@ export function BasketView() {
               <div>
                 <Link href={`/products/${product.slug}`} className="font-semibold leading-snug hover:underline">{product.name}</Link>
                 <p className="text-sm text-muted">{option ? `${product.options?.map((o) => o.name).join(" / ")} ${option}` : product.unit}</p>
+                {product.soldOut && <p className="text-sm font-bold text-offer">Sold out for now</p>}
                 <p className="mt-1 font-bold">{money(product.price * qty)}</p>
                 {qty > 1 && <p className="text-sm text-muted">{money(product.price)} each</p>}
               </div>

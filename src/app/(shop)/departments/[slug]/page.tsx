@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/product-grid";
 import { byDepartment, departmentPictures, departments, getDepartment } from "@/lib/catalogue";
+import { liveProducts } from "@/lib/db";
 
 export const generateStaticParams = () => departments.map(({ slug }) => ({ slug }));
 
@@ -33,7 +34,7 @@ export default async function DepartmentPage({ params }: PageProps<"/departments
         </div>
       </header>
       <div className="mt-8">
-        <ProductGrid key={department.slug} products={byDepartment(department.slug)} />
+        <ProductGrid key={department.slug} products={byDepartment(await liveProducts(), department.slug)} />
       </div>
     </div>
   );

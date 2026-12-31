@@ -2,8 +2,8 @@ import data from "./products.json";
 import type { Department, Edit, Product } from "./types";
 
 /**
- * Sample catalogue for the design phase. Pages only use the functions and
- * lists exported here, so Neon queries can replace them later.
+ * Sample catalogue, used to fill a new database and whenever none is connected.
+ * Pages get their products from liveProducts() in db.ts.
  */
 export const products = data as Product[];
 
@@ -19,26 +19,23 @@ export const departments: Department[] = [
 
 const index = new Map(products.map((p) => [p.slug, p]));
 
-export const getProduct = (slug: string) => index.get(slug);
 export const getDepartment = (slug: string) => departments.find((d) => d.slug === slug);
-export const byDepartment = (slug: string) => products.filter((p) => p.department === slug);
-export const offers = products.filter((p) => p.was);
+export const byDepartment = (list: Product[], slug: string) => list.filter((p) => p.department === slug);
 
 /** The option a quick-add uses: the first value of each choice. */
 export const defaultOption = (product: Product) =>
   (product.options ?? []).map((o) => o.values[0]).join(" / ");
 
-const list = (...slugs: string[]) => slugs.flatMap((s) => index.get(s) ?? []);
-const pictures = (...slugs: string[]) => list(...slugs).map((p) => p.images[0]);
+const pictures = (...slugs: string[]) => slugs.flatMap((s) => index.get(s)?.images[0] ?? []);
 
 export const departmentPictures = (d: Department) => pictures(...d.picks);
 
 export const offerPictures = pictures("frying-pan", "table-lamp", "football");
 
-export const essentials = list(
+export const essentials = [
   "tissue-box", "leaf-scented-hand-soap", "body-and-face-lotion", "shea-butter-body-wash", "frying-pan", "lunch-box",
   "chopping-board", "dinner-plate", "drinking-glass", "kitchen-knife", "table-lamp", "iphone-charger",
-);
+];
 
 export const heroSlides: Edit[] = [
   { title: "Everything, in one basket", text: "New sneakers, better sound and the pan you've been after.", href: "/departments", cta: "Shop all departments", color: "#366c4c", images: pictures("table-lamp", "off-white-and-red-sneakers", "airpods-max-silver", "football", "steel-pot-with-glass-lid") },
@@ -52,7 +49,7 @@ export const edits: Edit[] = [
   { title: "Sound on", text: "Headphones and speakers", href: "/departments/electronics", cta: "", color: "#1f2d52", images: pictures("airpods-max-silver", "echo-plus-speaker", "beats-flex-wireless-earphones") },
 ];
 
-export function searchProducts(query: string) {
+export function searchProducts(products: Product[], query: string) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return products;
   return products.filter((p) => {

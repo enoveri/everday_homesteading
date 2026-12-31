@@ -2,14 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { byDepartment, departmentPictures } from "@/lib/catalogue";
 import { money } from "@/lib/format";
-import type { Department } from "@/lib/types";
+import type { Department, Product } from "@/lib/types";
 import { Cutouts } from "./cutouts";
 
 /** Tall colour card: cut-outs, name, and two products to jump straight to. */
-export function DepartmentCard({ department }: { department: Department }) {
+export function DepartmentCard({ department, products }: { department: Department; products: Product[] }) {
   // Prefer products not already shown in the illustration above.
   const shown = (slug: string) => Number(department.picks.includes(slug));
-  const picks = byDepartment(department.slug)
+  const picks = byDepartment(products, department.slug)
     .sort((a, b) => shown(a.slug) - shown(b.slug))
     .slice(0, 2);
   return (

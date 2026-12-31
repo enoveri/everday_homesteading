@@ -75,7 +75,8 @@ function merge(edits: Edits): StudioData {
   return data;
 }
 
-export const useStudio = () => merge(store.useStore());
+/** Components use useStudio() from live.tsx, which adds the real inventory. */
+export const useSample = () => merge(store.useStore());
 const current = () => merge(store.get());
 const patch = (change: Partial<Edits>) => store.set({ ...store.get(), ...change });
 

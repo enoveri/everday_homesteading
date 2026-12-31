@@ -41,7 +41,9 @@ export function BuyBox({ product }: { product: Product }) {
           </div>
         </fieldset>
       ))}
-      {line ? (
+      {product.soldOut ? (
+        <p className="grid h-14 place-items-center rounded-full bg-soft text-lg font-bold">Sold out for now</p>
+      ) : line ? (
         <div className="flex gap-3">
           <Stepper slug={product.slug} option={option} qty={line.qty} name={product.name} className="h-14 flex-1 px-1.5 text-lg" />
           <Link href="/basket" className="grid h-14 flex-1 place-items-center rounded-full bg-ink font-bold text-white hover:bg-black">Go to basket</Link>

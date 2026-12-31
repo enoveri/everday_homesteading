@@ -1,13 +1,13 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { getProduct } from "@/lib/catalogue";
 import { useShop } from "@/lib/shop-store";
+import type { Product } from "@/lib/types";
 import { EmptyState } from "./empty-state";
 import { ProductCard } from "./product-card";
 
-export function SavedView() {
-  const items = useShop().saved.flatMap((slug) => getProduct(slug) ?? []);
+export function SavedView({ products }: { products: Product[] }) {
+  const items = useShop().saved.flatMap((slug) => products.find((p) => p.slug === slug) ?? []);
   if (!items.length) {
     return <EmptyState Icon={Heart} title="Nothing saved yet" text="Tap the heart on any product to keep it here for later." href="/departments" cta="Browse departments" />;
   }
