@@ -1,22 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { updateTag } from "next/cache";
 import { getDepartment } from "@/lib/catalogue";
 import { MAX_COLOURS } from "@/lib/colours";
-import { PRODUCTS_TAG, sql } from "@/lib/db";
-import { SESSION_COOKIE, validSession } from "./session";
+import { PRODUCTS_TAG } from "@/lib/db";
+import { FAILED, SIGNED_OUT, studioDatabase as database, type Result } from "./guard";
 import type { ProductDraft } from "./store";
-
-type Result = { error?: string };
-
-/** Every action checks the session itself; the page gate alone isn't enough. */
-async function database() {
-  const signedIn = validSession((await cookies()).get(SESSION_COOKIE)?.value);
-  return signedIn ? sql : null;
-}
-const SIGNED_OUT = { error: "You've been signed out. Sign in again to save changes." };
-const FAILED = { error: "That didn't save. Check your connection and try again." };
 
 const whole = (value: unknown, min: number, max: number): value is number =>
   Number.isInteger(value) && (value as number) >= min && (value as number) <= max;

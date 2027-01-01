@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { departments } from "@/lib/catalogue";
+import { shopSettings } from "@/lib/db";
+import { ContactLinks } from "./contact-links";
 import { Logo } from "./logo";
 
-export function Footer() {
+export async function Footer() {
+  const settings = await shopSettings();
   return (
     <footer className="mt-20 bg-brand-deep text-white">
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.2fr_2fr_1fr]">
         <div>
           <Logo light />
           <p className="mt-3 max-w-xs text-white/85">Everything for the house, in one basket.</p>
+          <ContactLinks settings={settings} className="mt-4 text-white/85" link="text-white" />
         </div>
         <nav aria-label="Departments">
           <h2 className="mb-2 font-bold">Departments</h2>

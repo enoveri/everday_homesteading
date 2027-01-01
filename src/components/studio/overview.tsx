@@ -3,6 +3,7 @@
 import { ArrowRight, PackageX, ShoppingBag, TriangleAlert, Truck } from "lucide-react";
 import Link from "next/link";
 import { count, money, short } from "@/lib/format";
+import { amountDue, orderNumber } from "@/lib/orders";
 import { change, dailyRevenue, periods, ranked, summarise, totalBy, within } from "@/lib/studio/metrics";
 import { shortDate } from "@/lib/studio/dates";
 import { useStudio } from "@/lib/studio/live";
@@ -10,7 +11,7 @@ import { BarList, Spark, TrendChart } from "./charts";
 import { Delta, PageHead, Panel, Pill, RangePicker, Tile, td, th } from "./ui";
 
 export function Overview() {
-  const { range, orders, expenses, products, customers } = useStudio();
+  const { range, orders, placed, live: connected, expenses, products, customers } = useStudio();
   const { now, before } = periods(range);
   const a = summarise(orders, expenses, now);
   const b = summarise(orders, expenses, before);
@@ -20,10 +21,15 @@ export function Overview() {
   const names = new Map(customers.map((c) => [c.id, c.name]));
   const best = ranked(totalBy(a.sales.flatMap((o) => o.lines), (l) => l.name, (l) => l.price * l.qty)).slice(0, 6);
 
+  // Work to do and the latest orders are real once the shop is connected.
+  const queue = connected ? placed : orders;
+  const latest = connected
+    ? placed.slice(0, 7).map((o) => ({ ...o, id: orderNumber(o.id), customer: o.name, total: amountDue(o) }))
+    : within(orders, now).slice(0, 7).map((o) => ({ ...o, customer: names.get(o.customerId) }));
   const live = products.filter((p) => !p.hidden);
   const todo = [
-    { Icon: ShoppingBag, n: orders.filter((o) => o.status === "New").length, text: "new orders to pack", href: "/studio/orders" },
-    { Icon: Truck, n: orders.filter((o) => o.status === "Out for delivery").length, text: "orders out for delivery", href: "/studio/orders" },
+    { Icon: ShoppingBag, n: queue.filter((o) => o.status === "New").length, text: "new orders to pack", href: "/studio/orders" },
+    { Icon: Truck, n: queue.filter((o) => o.status === "Out for delivery").length, text: "orders out for delivery", href: "/studio/orders" },
     { Icon: PackageX, n: live.filter((p) => p.stock === 0).length, text: "products out of stock", href: "/studio/inventory" },
     { Icon: TriangleAlert, n: live.filter((p) => p.stock > 0 && p.stock <= p.reorderAt).length, text: "products running low", href: "/studio/inventory" },
   ];
@@ -73,10 +79,10 @@ export function Overview() {
                 <tr><th className={th}>Order</th><th className={`${th} hidden sm:table-cell`}>Customer</th><th className={`${th} hidden sm:table-cell`}>Status</th><th className={`${th} text-right`}>Total</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {within(orders, now).slice(0, 7).map((o) => (
+                {latest.map((o) => (
                   <tr key={o.id}>
                     <td className={td}><b>{o.id}</b><br /><span className="text-sm text-muted">{shortDate(o.date)}</span><br /><span className="sm:hidden"><Pill>{o.status}</Pill></span></td>
-                    <td className={`${td} hidden sm:table-cell`}>{names.get(o.customerId)}</td>
+                    <td className={`${td} hidden sm:table-cell`}>{o.customer}</td>
                     <td className={`${td} hidden sm:table-cell`}><Pill>{o.status}</Pill></td>
                     <td className={`${td} whitespace-nowrap text-right font-semibold tabular-nums`}>{money(o.total)}</td>
                   </tr>

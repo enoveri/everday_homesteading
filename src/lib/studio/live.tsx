@@ -1,22 +1,23 @@
 "use client";
 
 import { createContext, useContext, useOptimistic, useState, useTransition } from "react";
+import type { LiveOrder } from "@/lib/orders";
 import { changeStock, storeProduct } from "./inventory-actions";
 import { adjustStock, saveProduct, useSample, type ProductDraft, type StudioData } from "./store";
 import type { Movement, StockItem } from "./types";
 
-type Inventory = { products: StockItem[]; movements: Movement[] };
+type Inventory = { products: StockItem[]; movements: Movement[]; placed: LiveOrder[] };
 const Live = createContext<Inventory | null>(null);
 
 export const LiveInventory = ({ value, children }: { value: Inventory | null; children: React.ReactNode }) => (
   <Live value={value}>{children}</Live>
 );
 
-/** Products and stock come from Neon when it is connected; the rest is still sample data. */
-export function useStudio(): StudioData & { live: boolean } {
+/** Products, stock and placed orders come from Neon when it is connected; the rest is still sample data. */
+export function useStudio(): StudioData & { live: boolean; placed: LiveOrder[] } {
   const sample = useSample();
   const live = useContext(Live);
-  return live ? { ...sample, ...live, live: true } : { ...sample, live: false };
+  return live ? { ...sample, ...live, live: true } : { ...sample, placed: [], live: false };
 }
 
 /** Stock and product changes, saved to Neon or, without it, to this browser. */

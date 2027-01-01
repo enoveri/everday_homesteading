@@ -17,6 +17,7 @@ const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>> = {
   "Out for delivery": { to: "Delivered", label: "Mark as delivered" },
 };
 
+/** Sample orders, shown only when no database is connected. */
 export function Orders() {
   const { range, orders, customers } = useStudio();
   const [tab, setTab] = useState<OrderStatus | "All">("All");
@@ -104,7 +105,6 @@ export function Orders() {
 
 function OrderSheet({ order, customer, onClose }: { order: Order; customer?: { name: string; email: string }; onClose: () => void }) {
   const [confirm, setConfirm] = useState<OrderStatus | null>(null);
-  const { live } = useStudio();
   const next = NEXT[order.status];
   const undo: OrderStatus | null = next ? "Cancelled" : order.status === "Delivered" ? "Refunded" : null;
   return (
@@ -128,7 +128,7 @@ function OrderSheet({ order, customer, onClose }: { order: Order; customer?: { n
         {confirm ? (
           <div className="rounded-2xl bg-soft p-4">
             <p className="font-semibold">
-              {confirm === "Cancelled" ? (live ? "Cancel this sample order? Your real stock won't change." : "Cancel this order and return its items to stock?") : `Record a refund of ${money(order.total)}? Items are not returned to stock.`}
+              {confirm === "Cancelled" ? "Cancel this order and return its items to stock?" : `Record a refund of ${money(order.total)}? Items are not returned to stock.`}
             </p>
             <div className="mt-3 flex gap-2">
               <button type="button" className={button.danger} onClick={() => { setOrderStatus(order, confirm); setConfirm(null); }}>{confirm === "Cancelled" ? "Cancel order" : "Record refund"}</button>

@@ -1,4 +1,4 @@
--- Products and stock. Safe to run more than once.
+-- Products, stock, orders and shop settings. Safe to run more than once.
 -- Statements are separated by a blank line: scripts/db-setup.mjs relies on it.
 
 create table if not exists products (
@@ -34,3 +34,39 @@ create table if not exists stock_movements (
 );
 
 create index if not exists stock_movements_slug on stock_movements (slug, id desc);
+
+create table if not exists orders (
+  id bigint generated always as identity (start with 1001) primary key,
+  -- The unguessable part of the customer's order link.
+  token uuid not null unique,
+  -- Sent by the checkout page, so a retry can't create a second order.
+  request_id uuid not null unique,
+  -- Keyed fingerprint of the sender's address, only used to limit abuse.
+  source text not null,
+  name text not null check (name <> ''),
+  phone text not null,
+  area text not null,
+  address text not null,
+  note text not null default '',
+  payment text not null check (payment in ('MTN MoMo', 'Airtel Money', 'Cash on delivery')),
+  payment_ref text,
+  paid_at timestamptz,
+  status text not null default 'New' check (status in ('New', 'Packing', 'Out for delivery', 'Delivered', 'Cancelled', 'Refunded')),
+  -- Whole Uganda shillings, without delivery.
+  total integer not null check (total > 0),
+  -- Null means the fee is agreed by phone.
+  delivery integer check (delivery >= 0),
+  -- Names, prices and costs are copied, so later changes don't rewrite old orders.
+  lines jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists orders_created on orders (created_at);
+
+-- Each save adds a version and the highest one is used, so old payment numbers can be traced.
+create table if not exists shop_settings (
+  version integer primary key check (version > 0),
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);

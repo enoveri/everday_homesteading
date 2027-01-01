@@ -3,7 +3,6 @@
 import { ShoppingBasket, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { money } from "@/lib/format";
 import { setQty, useShop } from "@/lib/shop-store";
 import type { Product } from "@/lib/types";
@@ -11,7 +10,7 @@ import { Stepper } from "./basket-controls";
 import { EmptyState } from "./empty-state";
 
 /** "Colour Blue, Size M". Lines saved before an option was added show as they are. */
-function describe(product: Product, option: string) {
+export function describe(product: Product, option: string) {
   if (!option) return product.unit;
   const values = option.split(" / ");
   const names = product.options?.map((o) => o.name) ?? [];
@@ -20,7 +19,6 @@ function describe(product: Product, option: string) {
 
 export function BasketView({ products }: { products: Product[] }) {
   const { basket } = useShop();
-  const [notice, setNotice] = useState(false);
   const lines = basket.flatMap((line) => {
     const product = products.find((p) => p.slug === line.slug);
     return product ? [{ ...line, product }] : [];
@@ -65,11 +63,10 @@ export function BasketView({ products }: { products: Product[] }) {
         <dl className="space-y-2">
           <div className="flex justify-between"><dt>{items === 1 ? "1 item" : `${items} items`}</dt><dd>{money(full)}</dd></div>
           {full > total && <div className="flex justify-between font-semibold text-offer"><dt>Offer savings</dt><dd>−{money(full - total)}</dd></div>}
-          <div className="flex justify-between text-muted"><dt>Delivery</dt><dd>Worked out at checkout</dd></div>
+          <div className="flex justify-between text-muted"><dt>Delivery</dt><dd>Added at checkout</dd></div>
           <div className="flex justify-between border-t border-line pt-4 text-2xl font-extrabold tracking-tight"><dt>Total</dt><dd>{money(total)}</dd></div>
         </dl>
-        <button type="button" onClick={() => setNotice(true)} className="mt-6 h-14 w-full rounded-full bg-brand text-lg font-bold text-white hover:bg-brand-deep">Checkout</button>
-        <p role="status" className="mt-3 text-center text-sm">{notice && "Checkout isn't connected in this design preview."}</p>
+        <Link href="/checkout" className="mt-6 grid h-14 w-full place-items-center rounded-full bg-brand text-lg font-bold text-white hover:bg-brand-deep">Checkout</Link>
       </aside>
     </div>
   );

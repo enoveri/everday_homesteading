@@ -1,6 +1,6 @@
 "use client";
 
-import { Boxes, ChartLine, ExternalLink, LayoutDashboard, LogOut, RotateCcw, ShoppingBag, UsersRound, Wallet } from "lucide-react";
+import { Boxes, ChartLine, ExternalLink, LayoutDashboard, LogOut, RotateCcw, Settings, ShoppingBag, UsersRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -16,11 +16,12 @@ const links = [
   { href: "/studio/finances", label: "Finances", Icon: Wallet },
   { href: "/studio/users", label: "Users", Icon: UsersRound },
   { href: "/studio/analytics", label: "Analytics", Icon: ChartLine },
+  { href: "/studio/settings", label: "Settings", Icon: Settings },
 ];
 
 export function StudioNav() {
   const path = usePathname();
-  const { orders, products } = useStudio();
+  const { orders, placed, live, products } = useStudio();
   const nav = useRef<HTMLElement>(null);
   // On phones the menu scrolls sideways, so bring the current page into view.
   useEffect(() => {
@@ -28,7 +29,7 @@ export function StudioNav() {
     if (current) nav.current?.scrollTo({ left: current.offsetLeft - 16 });
   }, [path]);
   const badges: Record<string, number> = {
-    "/studio/orders": orders.filter((o) => o.status === "New").length,
+    "/studio/orders": (live ? placed : orders).filter((o) => o.status === "New").length,
     "/studio/inventory": products.filter((p) => !p.hidden && p.stock <= p.reorderAt).length,
   };
   return (
@@ -86,7 +87,7 @@ export function PreviewNote() {
     <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-sun px-4 py-2 text-ink">
       <p className="min-w-0 flex-1 basis-64">
         {live ? (
-          <><b>Products and stock are live in the shop.</b> Orders, customers and finances are still samples, and changes to them stay in this browser.</>
+          <><b>Products, stock and orders are live.</b> Sales figures, customers and finances are still samples, and changes to them stay in this browser.</>
         ) : (
           <><b>Preview.</b> Records are samples up to 31 Dec 2026. Your changes stay in this browser and don&apos;t reach the shop yet.</>
         )}
