@@ -2,8 +2,8 @@
 
 import { createPersistedStore } from "@/lib/persisted-store";
 import { TODAY } from "./dates";
-import { sampleCustomers, sampleExpenses, sampleMovements, sampleOrders, sampleStaff, sampleStock } from "./sample";
-import type { Customer, Expense, Movement, Order, OrderStatus, Range, Staff, StockItem } from "./types";
+import { sampleCustomers, sampleExpenses, sampleMovements, sampleOrders, sampleStock } from "./sample";
+import type { Customer, Expense, Movement, Order, OrderStatus, Range, StockItem } from "./types";
 import { ORDER_STATUSES, RANGES } from "./types";
 
 /**
@@ -17,11 +17,10 @@ type Edits = {
   added: StockItem[];
   orders: Record<string, OrderStatus>;
   expenses: Expense[];
-  staff: Staff[] | null;
   movements: Movement[];
 };
 
-const EMPTY: Edits = { range: 30, stock: {}, added: [], orders: {}, expenses: [], staff: null, movements: [] };
+const EMPTY: Edits = { range: 30, stock: {}, added: [], orders: {}, expenses: [], movements: [] };
 
 const record = <T,>(value: unknown) =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, T>) : {};
@@ -37,7 +36,6 @@ const store = createPersistedStore<Edits>("homesteading-studio:v1", EMPTY, (valu
       Object.entries(record<OrderStatus>(raw.orders)).filter(([, s]) => ORDER_STATUSES.includes(s)),
     ),
     expenses: array(raw.expenses),
-    staff: Array.isArray(raw.staff) ? raw.staff : null,
     movements: array(raw.movements),
   };
 });
@@ -47,7 +45,6 @@ export type StudioData = {
   products: StockItem[];
   orders: Order[];
   expenses: Expense[];
-  staff: Staff[];
   movements: Movement[];
   customers: Customer[];
   /** True once anything differs from the sample records. */
@@ -66,7 +63,6 @@ function merge(edits: Edits): StudioData {
     ),
     orders: sampleOrders.map((o) => (edits.orders[o.id] ? { ...o, status: edits.orders[o.id] } : o)),
     expenses: [...edits.expenses, ...sampleExpenses].sort((a, b) => b.date.localeCompare(a.date)),
-    staff: edits.staff ?? sampleStaff,
     movements: [...edits.movements, ...sampleMovements],
     customers: sampleCustomers,
     changed: JSON.stringify({ ...edits, range: EMPTY.range }) !== JSON.stringify(EMPTY),
@@ -140,5 +136,3 @@ export function addExpense(expense: Omit<Expense, "id">) {
   const { expenses } = store.get();
   patch({ expenses: [{ ...expense, id: `XE-${expenses.length + 1}` }, ...expenses] });
 }
-
-export const saveStaff = (staff: Staff[]) => patch({ staff });

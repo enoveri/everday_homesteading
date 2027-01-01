@@ -8,6 +8,7 @@ import { money } from "@/lib/format";
 import { ORDER_STEPS, amountDue, deliveryText, orderNumber, paymentState, type LiveOrder } from "@/lib/orders";
 import { longDate, shortDate } from "@/lib/studio/dates";
 import type { Result } from "@/lib/studio/guard";
+import { can } from "@/lib/studio/access";
 import { useStudio } from "@/lib/studio/live";
 import { confirmPayment, moveOrder } from "@/lib/studio/order-actions";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/studio/types";
@@ -102,9 +103,10 @@ function OrderSheet({ order, onClose }: { order: LiveOrder; onClose: () => void 
       setError(result.error ?? "");
       setAsking(null);
     });
+  const { role } = useStudio();
   const unpaid = !order.paid && order.payment !== "Cash on delivery";
   const next = ORDER_STEPS[order.status].find((s) => s in LABELS);
-  const undo = ORDER_STEPS[order.status].find((s) => !(s in LABELS));
+  const undo = ORDER_STEPS[order.status].find((s) => !(s in LABELS) && (s !== "Refunded" || can(role, "refunds")));
   return (
     <Sheet title={orderNumber(order.id)} onClose={onClose}>
       <div className="flex flex-wrap items-center gap-3"><Pill>{order.status}</Pill><span className="text-muted">{longDate(order.date)}, {order.time}</span></div>

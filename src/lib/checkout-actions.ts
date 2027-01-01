@@ -3,9 +3,12 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { refresh, updateTag } from "next/cache";
+import { after } from "next/server";
 import { PRODUCTS_TAG, SETTINGS_TAG, UUID, readSettings, sql } from "./db";
 import { PAY_METHODS, ugandanMobile, type CheckoutInput } from "./orders";
 import { feeFor } from "./settings";
+import { siteOrigin } from "./studio/guard";
+import { announceOrder } from "./studio/notify";
 import type { ProductOption } from "./types";
 
 type Placed = { token: string; id: number; error?: undefined } | { error: string };
@@ -109,6 +112,9 @@ export async function placeOrder(input: CheckoutInput): Promise<Placed> {
       select id::int, token, exists (select 1 from taken where stock = 0) as emptied from placed`;
     if (placed) {
       if (placed.emptied) updateTag(PRODUCTS_TAG);
+      const origin = await siteOrigin();
+      // Runs once the shopper has their answer, so a slow alert can't hold up an order.
+      after(() => announceOrder({ id: placed.id, name, area, payment: input.payment, total, delivery, lines: full }, origin));
       return { id: placed.id, token: placed.token };
     }
     // Either the same attempt arrived twice, or someone else took the stock first.

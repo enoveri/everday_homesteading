@@ -1,7 +1,7 @@
 import { products } from "@/lib/catalogue";
 import type { DepartmentSlug } from "@/lib/types";
 import { TODAY, addDays, eachDay, weekday } from "./dates";
-import type { Customer, Expense, ExpenseCategory, Movement, Order, OrderStatus, Payment, Staff, StockItem } from "./types";
+import type { Customer, Expense, ExpenseCategory, Movement, Order, OrderStatus, Payment, StockItem } from "./types";
 
 /**
  * Invented trading history for the design phase: 180 days of orders built
@@ -158,14 +158,6 @@ for (const date of eachDay(START, TODAY)) {
   }
 }
 sampleExpenses.reverse();
-
-export const sampleStaff: Staff[] = [
-  { id: "S-1", name: "Store owner", email: "owner@example.com", role: "Owner", status: "Active" },
-  { id: "S-2", name: "Joan Namuli", email: "joan@example.com", role: "Manager", status: "Active" },
-  { id: "S-3", name: "Peter Mukasa", email: "peter@example.com", role: "Stock keeper", status: "Active" },
-  { id: "S-4", name: "Ruth Akello", email: "ruth@example.com", role: "Accountant", status: "Active" },
-  { id: "S-5", name: "Samuel Odongo", email: "samuel@example.com", role: "Support", status: "Invited" },
-];
 
 export const sampleMovements: Movement[] = sampleStock
   .filter((p) => p.stock > p.reorderAt)

@@ -1,0 +1,10 @@
+{
+  "name": "Everyday Homesteading Studio",
+  "short_name": "EH Studio",
+  "start_url": "/studio",
+  "scope": "/studio",
+  "display": "standalone",
+  "background_color": "#fff8ed",
+  "theme_color": "#244a35",
+  "icons": [{ "src": "/icon.png", "sizes": "any", "type": "image/png" }]
+}

@@ -3,15 +3,16 @@
 import { refresh, updateTag } from "next/cache";
 import { PRODUCTS_TAG } from "@/lib/db";
 import { ORDER_STEPS } from "@/lib/orders";
-import { FAILED, SIGNED_OUT, studioDatabase, type Result } from "./guard";
+import { FAILED, allow, type Result } from "./guard";
 import type { OrderStatus } from "./types";
 
 const MOVED = { error: "This order has already changed. Refresh to see where it is now." };
 
 /** Moves an order on, only if it is still where the studio last saw it. */
 export async function moveOrder(id: number, from: OrderStatus, to: OrderStatus): Promise<Result> {
-  const db = await studioDatabase();
-  if (!db) return SIGNED_OUT;
+  const access = await allow(to === "Refunded" ? "refunds" : "orders");
+  if (access.error !== undefined) return access;
+  const { db } = access;
   if (!Number.isInteger(id) || !Object.hasOwn(ORDER_STEPS, from) || !ORDER_STEPS[from].includes(to)) return FAILED;
   try {
     if (to === "Cancelled") {
@@ -53,8 +54,9 @@ export async function moveOrder(id: number, from: OrderStatus, to: OrderStatus):
 }
 
 export async function confirmPayment(id: number): Promise<Result> {
-  const db = await studioDatabase();
-  if (!db) return SIGNED_OUT;
+  const access = await allow("orders");
+  if (access.error !== undefined) return access;
+  const { db } = access;
   if (!Number.isInteger(id)) return FAILED;
   try {
     const rows = await db`

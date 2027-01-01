@@ -1,4 +1,4 @@
--- Products, stock, orders and shop settings. Safe to run more than once.
+-- Products, stock, orders, shop settings and staff. Safe to run more than once.
 -- Statements are separated by a blank line: scripts/db-setup.mjs relies on it.
 
 create table if not exists products (
@@ -68,5 +68,36 @@ create index if not exists orders_created on orders (created_at);
 create table if not exists shop_settings (
   version integer primary key check (version > 0),
   data jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+alter table shop_settings add column if not exists changed_by text;
+
+create table if not exists staff (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (name <> ''),
+  -- Always lower case.
+  email text not null unique check (email = lower(email)),
+  role text not null check (role in ('Owner', 'Manager', 'Stock keeper', 'Accountant', 'Support')),
+  status text not null default 'Invited' check (status in ('Invited', 'Active', 'Suspended')),
+  password_hash text,
+  -- Raised with each new password, which signs out older sessions.
+  session_version integer not null default 1,
+  invite_hash text unique,
+  invite_expires timestamptz,
+  failed integer not null default 0,
+  locked_until timestamptz,
+  order_emails boolean not null default true,
+  last_sign_in timestamptz,
+  created_at timestamptz not null default now(),
+  check (status <> 'Active' or password_hash is not null)
+);
+
+-- Browsers that asked for new-order notifications. No staff_id means the shared login.
+create table if not exists push_subscriptions (
+  endpoint text primary key,
+  staff_id uuid references staff (id) on delete cascade,
+  p256dh text not null,
+  auth text not null,
   created_at timestamptz not null default now()
 );

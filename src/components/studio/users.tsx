@@ -1,27 +1,28 @@
 "use client";
 
-import { Check, Download, Search, UserPlus } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { downloadCsv } from "@/lib/csv";
 import { count, money, percent } from "@/lib/format";
 import { longDate, shortDate } from "@/lib/studio/dates";
 import { isSale } from "@/lib/studio/metrics";
 import { useStudio } from "@/lib/studio/live";
-import { saveStaff } from "@/lib/studio/store";
-import { ROLES, type Customer, type Order, type Role, type Staff } from "@/lib/studio/types";
-import { Field, Nothing, PAGE, PageHead, Pager, Panel, Pill, Sheet, Tabs, Tile, button, input, td, th } from "./ui";
+import type { Customer, Order, Staff } from "@/lib/studio/types";
+import { Team } from "./team";
+import { Nothing, PAGE, PageHead, Pager, Pill, Sheet, Tabs, Tile, button, input, td, th } from "./ui";
 
-export function Users() {
-  const [tab, setTab] = useState<"customers" | "team">("customers");
-  const { customers, staff } = useStudio();
+/** staff is null for people who can't manage the team. */
+export function Users({ staff, shared }: { staff: Staff[] | null; shared: boolean }) {
+  const [tab, setTab] = useState<"customers" | "team">(shared && staff ? "team" : "customers");
+  const { customers } = useStudio();
   return (
     <>
       <PageHead title="Users">
-        <div className="rounded-2xl bg-white ring-1 ring-line">
+        {staff && <div className="rounded-2xl bg-white ring-1 ring-line">
           <Tabs label="User type" value={tab} onChange={setTab} options={[{ value: "customers", label: "Customers", count: customers.length }, { value: "team", label: "Team", count: staff.length }]} />
-        </div>
+        </div>}
       </PageHead>
-      {tab === "customers" ? <Customers /> : <Team />}
+      {staff && tab === "team" ? <Team staff={staff} shared={shared} /> : <Customers />}
     </>
   );
 }
@@ -106,93 +107,6 @@ function Customers() {
               <li key={o.id} className="flex items-center justify-between gap-3 py-3"><span><b>{o.id}</b><span className="block text-sm text-muted">{longDate(o.date)}</span></span><Pill>{o.status}</Pill><span className="whitespace-nowrap font-semibold tabular-nums">{money(o.total)}</span></li>
             ))}
           </ul>
-        </Sheet>
-      )}
-    </>
-  );
-}
-
-const ACCESS: { area: string; roles: Role[] }[] = [
-  { area: "See the overview and analytics", roles: ["Owner", "Manager", "Accountant"] },
-  { area: "Update orders", roles: ["Owner", "Manager", "Support"] },
-  { area: "Refund orders", roles: ["Owner", "Manager"] },
-  { area: "Edit products and stock", roles: ["Owner", "Manager", "Stock keeper"] },
-  { area: "See finances and add expenses", roles: ["Owner", "Accountant"] },
-  { area: "See customers", roles: ["Owner", "Manager", "Support"] },
-  { area: "Manage the team", roles: ["Owner"] },
-];
-
-function Team() {
-  const { staff } = useStudio();
-  const [inviting, setInviting] = useState(false);
-  const [removing, setRemoving] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const owners = staff.filter((s) => s.role === "Owner" && s.status === "Active").length;
-  // The shop must always keep one owner who can sign in.
-  const lastOwner = (s: Staff) => s.role === "Owner" && s.status === "Active" && owners === 1;
-  const update = (id: string, change: Partial<Staff>) => saveStaff(staff.map((s) => (s.id === id ? { ...s, ...change } : s)));
-
-  return (
-    <>
-      <Panel title="Team" note="People who can open the studio" flush action={<button type="button" className={button.primary} onClick={() => { setError(""); setInviting(true); }}><UserPlus className="size-4" aria-hidden="true" /> Add person</button>}>
-        <ul className="divide-y divide-line border-t border-line">
-          {staff.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-              <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-brand font-bold text-white">{s.name.slice(0, 1).toUpperCase()}</span>
-              <span className="min-w-0 flex-1 basis-40"><span className="block font-semibold">{s.name}</span><span className="block break-all text-sm text-muted">{s.email}</span></span>
-              <Pill>{s.status}</Pill>
-              <label><span className="sr-only">Role for {s.name}</span>
-                <select value={s.role} disabled={lastOwner(s)} onChange={(e) => update(s.id, { role: e.target.value as Role })} className={`${input} !w-40 disabled:bg-soft`}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
-              </label>
-              {lastOwner(s) ? <span className="w-52 text-sm text-muted">The only owner can&apos;t be changed</span> : removing === s.id ? (
-                <span className="flex w-52 gap-2">
-                  <button type="button" className={button.danger} onClick={() => { saveStaff(staff.filter((x) => x.id !== s.id)); setRemoving(null); }}>Remove</button>
-                  <button type="button" className={button.plain} onClick={() => setRemoving(null)}>Keep</button>
-                </span>
-              ) : (
-                <span className="flex w-52 gap-2">
-                  <button type="button" className={button.plain} onClick={() => update(s.id, { status: s.status === "Suspended" ? "Active" : "Suspended" })}>{s.status === "Suspended" ? "Restore" : "Suspend"}</button>
-                  <button type="button" className={button.plain} aria-label={`Remove ${s.name}`} onClick={() => setRemoving(s.id)}>Remove</button>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Panel>
-      <Panel title="What each role can do" note="Planned access. It takes effect once sign-in is connected." className="mt-3" flush>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px]">
-            <thead className="border-y border-line"><tr><th className={th}>Access</th>{ROLES.map((r) => <th key={r} className={`${th} !text-center`}>{r}</th>)}</tr></thead>
-            <tbody className="divide-y divide-line">
-              {ACCESS.map((a) => (
-                <tr key={a.area}><th scope="row" className={`${td} text-left font-medium`}>{a.area}</th>
-                  {ROLES.map((r) => <td key={r} className={`${td} text-center`}>{a.roles.includes(r) ? <><Check className="mx-auto size-5 text-brand" strokeWidth={3} aria-hidden="true" /><span className="sr-only">Yes</span></> : <span className="text-muted">No</span>}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Panel>
-      {inviting && (
-        <Sheet title="Add person" onClose={() => setInviting(false)}>
-          <form
-            className="flex flex-1 flex-col gap-5"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const form = new FormData(event.currentTarget);
-              const email = String(form.get("email")).trim().toLowerCase();
-              if (staff.some((s) => s.email.toLowerCase() === email)) return setError("Someone on the team already uses that email.");
-              saveStaff([...staff, { id: `S-${crypto.randomUUID()}`, name: String(form.get("name")).trim(), email, role: form.get("role") as Role, status: "Invited" }]);
-              setInviting(false);
-            }}
-          >
-            <Field label="Name"><input name="name" required pattern=".*\S.*" title="Enter a name" maxLength={80} className={input} /></Field>
-            <Field label="Email"><input name="email" type="email" required className={input} /></Field>
-            <Field label="Role"><select name="role" defaultValue="Support" className={input}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select></Field>
-            <p className="text-muted">No email is sent in this preview.</p>
-            <p role="alert" className="font-semibold text-offer">{error}</p>
-            <button type="submit" className={`${button.primary} mt-auto`}>Add person</button>
-          </form>
         </Sheet>
       )}
     </>

@@ -12,7 +12,7 @@ Next.js 16 (Cache Components), React 19, Tailwind 4, Neon Postgres, hosted on Ve
 
 ## How it fits together
 - `src/lib/db.ts` reads products from Neon. Without `DATABASE_URL` the app uses `src/lib/products.json`, so it builds and runs with no secrets.
-- `src/lib/studio/inventory-actions.ts` holds the server actions. Each one checks the session and validates its input.
+- `src/lib/studio/inventory-actions.ts` holds the server actions. Every studio action starts with `allow(permission)` and every studio page with `requirePage(permission)` (`src/lib/studio/guard.ts`).
 - Product pages are cached with the `products` tag. After a change, the first visit can still show the old page.
 - Colours are the product option named "Colour" (`src/lib/colours.ts`), stored with sizes in `products.options`.
 - Checkout: `src/lib/checkout-actions.ts` saves an order and takes its stock in one statement. Prices come from the database, never the browser.
@@ -20,12 +20,13 @@ Next.js 16 (Cache Components), React 19, Tailwind 4, Neon Postgres, hosted on Ve
 - Mobile money isn't automatic: customers send it, staff check it arrived and press "Payment received" in the studio. 
 - Payment numbers, contact details and delivery fees by location are set at `/studio/settings` and stored in `shop_settings` (`src/lib/settings.ts`). Everything there is public. Places not listed have their fee agreed by phone.
 - After changing `db/schema.sql`, run `npm run db:setup` on the database before deploying code that needs it.
-- Sales figures, customers, team and finances in the studio are still samples (`src/lib/studio/sample.ts`).
-- Studio sign-in is one shared test account set by the `STUDIO_` variables.
+- Staff sign in with their own accounts (`staff` table). Roles and what they can do are in `src/lib/studio/access.ts`. Owners add people under Users, Team, which makes a one-time `/join/[token]` link.
+- New orders are announced by email (Resend) and browser push (`src/lib/studio/notify.ts`, `public/studio-sw.js`) to staff whose role handles orders. Each person sets theirs under My account.
+- Sales figures, customers and finances in the studio are still samples (`src/lib/studio/sample.ts`).
+- The shared login from the `STUDIO_TEST_` variables only sets up the first owner. It is refused once an owner has an active account.
 
 ## Still to do
 1. Google sign-in and One Tap for customers. Waiting for a Google Cloud OAuth client.
 2. Automatic mobile money through a payment provider.
-3. Staff accounts with roles, replacing the shared studio account.
-4. Connect Vercel previews to a separate Neon branch, so testing can't change the real shop.
-5. Real sales figures, customers and finances in the studio.
+3. Connect Vercel previews to a separate Neon branch, so testing can't change the real shop.
+4. Real sales figures, customers and finances in the studio.

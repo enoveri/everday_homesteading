@@ -6,12 +6,13 @@ import { count, money, short } from "@/lib/format";
 import { amountDue, orderNumber } from "@/lib/orders";
 import { change, dailyRevenue, periods, ranked, summarise, totalBy, within } from "@/lib/studio/metrics";
 import { shortDate } from "@/lib/studio/dates";
+import { can, type Permission } from "@/lib/studio/access";
 import { useStudio } from "@/lib/studio/live";
 import { BarList, Spark, TrendChart } from "./charts";
 import { Delta, PageHead, Panel, Pill, RangePicker, Tile, td, th } from "./ui";
 
 export function Overview() {
-  const { range, orders, placed, live: connected, expenses, products, customers } = useStudio();
+  const { range, orders, placed, live: connected, expenses, products, customers, role } = useStudio();
   const { now, before } = periods(range);
   const a = summarise(orders, expenses, now);
   const b = summarise(orders, expenses, before);
@@ -27,12 +28,12 @@ export function Overview() {
     ? placed.slice(0, 7).map((o) => ({ ...o, id: orderNumber(o.id), customer: o.name, total: amountDue(o) }))
     : within(orders, now).slice(0, 7).map((o) => ({ ...o, customer: names.get(o.customerId) }));
   const live = products.filter((p) => !p.hidden);
-  const todo = [
-    { Icon: ShoppingBag, n: queue.filter((o) => o.status === "New").length, text: "new orders to pack", href: "/studio/orders" },
-    { Icon: Truck, n: queue.filter((o) => o.status === "Out for delivery").length, text: "orders out for delivery", href: "/studio/orders" },
-    { Icon: PackageX, n: live.filter((p) => p.stock === 0).length, text: "products out of stock", href: "/studio/inventory" },
-    { Icon: TriangleAlert, n: live.filter((p) => p.stock > 0 && p.stock <= p.reorderAt).length, text: "products running low", href: "/studio/inventory" },
-  ];
+  const todo = ([
+    { Icon: ShoppingBag, n: queue.filter((o) => o.status === "New").length, text: "new orders to pack", href: "/studio/orders", need: "orders" },
+    { Icon: Truck, n: queue.filter((o) => o.status === "Out for delivery").length, text: "orders out for delivery", href: "/studio/orders", need: "orders" },
+    { Icon: PackageX, n: live.filter((p) => p.stock === 0).length, text: "products out of stock", href: "/studio/inventory", need: "stock" },
+    { Icon: TriangleAlert, n: live.filter((p) => p.stock > 0 && p.stock <= p.reorderAt).length, text: "products running low", href: "/studio/inventory", need: "stock" },
+  ] satisfies { need: Permission; [key: string]: unknown }[]).filter((t) => can(role, t.need));
 
   return (
     <>
@@ -57,7 +58,7 @@ export function Overview() {
         <Panel title="Sales by day" note="Leaves out cancelled and refunded orders">
           <TrendChart now={trend} before={dailyRevenue(orders, before)} label="Sales" />
         </Panel>
-        <Panel title="Needs attention" flush>
+        {todo.length > 0 && <Panel title="Needs attention" flush>
           <ul className="divide-y divide-line border-t border-line">
             {todo.map(({ Icon, n, text, href }) => (
               <li key={text}>
@@ -69,10 +70,10 @@ export function Overview() {
               </li>
             ))}
           </ul>
-        </Panel>
+        </Panel>}
       </div>
       <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel title="Latest orders" flush action={<Link href="/studio/orders" className="font-semibold underline-offset-4 hover:underline">All orders</Link>}>
+        <Panel title="Latest orders" flush action={can(role, "orders") && <Link href="/studio/orders" className="font-semibold underline-offset-4 hover:underline">All orders</Link>}>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="border-b border-line">

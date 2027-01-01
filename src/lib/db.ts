@@ -3,7 +3,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { products as sampleProducts } from "./catalogue";
 import type { LiveOrder, PlacedLine, PlacedOrder } from "./orders";
 import { NO_SETTINGS, type ShopSettings } from "./settings";
-import type { Movement, StockItem } from "./studio/types";
+import { can } from "./studio/access";
+import type { Movement, Role, StockItem } from "./studio/types";
 import type { Product } from "./types";
 
 /** Server only. Null until DATABASE_URL is set; the app then uses sample data. */
@@ -28,16 +29,21 @@ export async function liveProducts(): Promise<Product[]> {
   return rows.map((r) => ({ ...r, was: r.was ?? undefined, options: r.options ?? undefined })) as Product[];
 }
 
-/** Full records for the studio. Callers must check the session first. */
-export async function readInventory(db: NonNullable<typeof sql>) {
+/** Records for the studio, limited to what the role may see. Callers must check the session first. */
+export async function readInventory(db: NonNullable<typeof sql>, role: Role) {
+  const overview = can(role, "overview");
+  const seesProducts = overview || can(role, "stock");
+  const handlesOrders = can(role, "orders");
   const [stock, movements, orders] = await db.transaction([
     db`
       select slug, name, department, aisle, unit, description, price, was, rating, ratings, images, options, cost, stock, reorder_at as "reorderAt", hidden
       from products
+      where ${seesProducts}::boolean
       order by position desc`,
     db`
       select id::text, to_char(created_at at time zone 'Africa/Kampala', 'YYYY-MM-DD') as date, slug, name, change, reason
       from stock_movements
+      where ${seesProducts}::boolean
       order by id desc
       limit 10`,
     // Every open order, plus the latest thousand.
@@ -45,13 +51,13 @@ export async function readInventory(db: NonNullable<typeof sql>) {
       select id::int, to_char(created_at at time zone 'Africa/Kampala', 'YYYY-MM-DD') as date, to_char(created_at at time zone 'Africa/Kampala', 'HH24:MI') as time,
         name, phone, area, address, note, payment, payment_ref as "paymentRef", paid_at is not null as paid, status, total, delivery, lines
       from orders
-      where status in ('New', 'Packing', 'Out for delivery') or id > (select max(id) - 1000 from orders)
+      where ${overview || handlesOrders}::boolean and (status in ('New', 'Packing', 'Out for delivery') or id > (select max(id) - 1000 from orders))
       order by id desc`,
   ]);
   return {
     products: stock.map((r) => ({ ...r, was: r.was ?? undefined, options: r.options ?? undefined })) as StockItem[],
     movements: movements as Movement[],
-    placed: orders.map((o) => ({ ...o, lines: withoutCost(o.lines) })) as LiveOrder[],
+    placed: orders.map((o) => ({ ...o, ...(handlesOrders ? {} : { phone: "", address: "", note: "" }), lines: withoutCost(o.lines) })) as LiveOrder[],
   };
 }
 

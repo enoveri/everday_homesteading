@@ -1,25 +1,26 @@
 "use client";
 
-import { Boxes, ChartLine, ExternalLink, LayoutDashboard, LogOut, RotateCcw, Settings, ShoppingBag, UsersRound, Wallet } from "lucide-react";
+import { Boxes, ChartLine, CircleUserRound, ExternalLink, LayoutDashboard, LogOut, RotateCcw, Settings, ShoppingBag, UsersRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
+import { can, homeFor, type Permission, type StudioUser } from "@/lib/studio/access";
 import { signOut } from "@/lib/studio/actions";
 import { useStudio } from "@/lib/studio/live";
 import { resetStudio } from "@/lib/studio/store";
 
-const links = [
-  { href: "/studio", label: "Overview", Icon: LayoutDashboard },
-  { href: "/studio/orders", label: "Orders", Icon: ShoppingBag },
-  { href: "/studio/inventory", label: "Inventory", Icon: Boxes },
-  { href: "/studio/finances", label: "Finances", Icon: Wallet },
-  { href: "/studio/users", label: "Users", Icon: UsersRound },
-  { href: "/studio/analytics", label: "Analytics", Icon: ChartLine },
-  { href: "/studio/settings", label: "Settings", Icon: Settings },
+const links: { href: string; label: string; Icon: typeof Boxes; need: Permission }[] = [
+  { href: "/studio", label: "Overview", Icon: LayoutDashboard, need: "overview" },
+  { href: "/studio/orders", label: "Orders", Icon: ShoppingBag, need: "orders" },
+  { href: "/studio/inventory", label: "Inventory", Icon: Boxes, need: "stock" },
+  { href: "/studio/finances", label: "Finances", Icon: Wallet, need: "finances" },
+  { href: "/studio/users", label: "Users", Icon: UsersRound, need: "customers" },
+  { href: "/studio/analytics", label: "Analytics", Icon: ChartLine, need: "overview" },
+  { href: "/studio/settings", label: "Settings", Icon: Settings, need: "settings" },
 ];
 
-export function StudioNav() {
+export function StudioNav({ user }: { user: StudioUser }) {
   const path = usePathname();
   const { orders, placed, live, products } = useStudio();
   const nav = useRef<HTMLElement>(null);
@@ -35,11 +36,10 @@ export function StudioNav() {
   return (
     <aside className="z-30 bg-brand-deep text-white max-lg:sticky max-lg:top-0 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col">
       <div className="flex items-center justify-between px-4 pt-3 lg:p-5">
-        <Link href="/studio" aria-label="Studio overview"><Logo light /></Link>
-        <div className="flex items-center gap-4 lg:hidden">
-          <Link href="/" className="flex h-11 items-center gap-2 font-semibold">
-            Shop <ExternalLink className="size-4" aria-hidden="true" />
-          </Link>
+        <Link href={homeFor(user.role)} aria-label="Studio home"><Logo light /></Link>
+        <div className="flex items-center lg:hidden">
+          <Link href="/" aria-label="View the shop" className="grid size-11 place-items-center rounded-full hover:bg-white/10"><ExternalLink className="size-5" aria-hidden="true" /></Link>
+          <Link href="/studio/account" aria-label="My account" className="grid size-11 place-items-center rounded-full hover:bg-white/10"><CircleUserRound className="size-5" aria-hidden="true" /></Link>
           <form action={signOut}>
             <button type="submit" aria-label="Sign out" className="grid size-11 place-items-center rounded-full hover:bg-white/10">
               <LogOut className="size-5" aria-hidden="true" />
@@ -48,7 +48,7 @@ export function StudioNav() {
         </div>
       </div>
       <nav ref={nav} aria-label="Studio" className="no-scrollbar relative flex gap-1 overflow-x-auto px-3 py-2 lg:flex-col">
-        {links.map(({ href, label, Icon }) => (
+        {links.filter((l) => can(user.role, l.need)).map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
@@ -66,7 +66,11 @@ export function StudioNav() {
           </Link>
         ))}
       </nav>
-      <Link href="/" className="mx-3 mt-auto hidden h-11 items-center gap-3 rounded-xl px-3.5 font-semibold hover:bg-white/10 lg:flex">
+      <Link href="/studio/account" aria-current={path === "/studio/account" ? "page" : undefined} className="mx-3 mt-auto hidden h-11 items-center gap-3 rounded-xl px-3.5 font-semibold hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-brand-deep lg:flex">
+        <CircleUserRound className="size-5 flex-none" aria-hidden="true" />
+        My account
+      </Link>
+      <Link href="/" className="mx-3 hidden h-11 items-center gap-3 rounded-xl px-3.5 font-semibold hover:bg-white/10 lg:flex">
         <ExternalLink className="size-5" aria-hidden="true" />
         View the shop
       </Link>

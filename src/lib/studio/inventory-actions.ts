@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { getDepartment } from "@/lib/catalogue";
 import { MAX_COLOURS } from "@/lib/colours";
 import { PRODUCTS_TAG } from "@/lib/db";
-import { FAILED, SIGNED_OUT, studioDatabase as database, type Result } from "./guard";
+import { FAILED, allow, type Result } from "./guard";
 import type { ProductDraft } from "./store";
 
 const whole = (value: unknown, min: number, max: number): value is number =>
@@ -12,8 +12,9 @@ const whole = (value: unknown, min: number, max: number): value is number =>
 const MAX = 1_000_000_000;
 
 export async function changeStock(slug: string, change: number): Promise<Result> {
-  const db = await database();
-  if (!db) return SIGNED_OUT;
+  const access = await allow("stock");
+  if (access.error !== undefined) return access;
+  const { db } = access;
   if (typeof slug !== "string" || !whole(change, -100_000, 100_000)) return FAILED;
   try {
     // One statement, so two people adjusting at once can't lose a change.
@@ -60,8 +61,9 @@ function problem(d: ProductDraft) {
 
 /** stockBefore is the count the form opened with, so only the difference is applied. */
 export async function storeProduct(slug: string | null, draft: ProductDraft, stockBefore: number): Promise<Result> {
-  const db = await database();
-  if (!db) return SIGNED_OUT;
+  const access = await allow("stock");
+  if (access.error !== undefined) return access;
+  const { db } = access;
   const error = problem(draft);
   if (error) return { error };
   const d = { ...draft, name: draft.name.trim(), was: draft.was ?? null };
