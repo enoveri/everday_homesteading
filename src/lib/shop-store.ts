@@ -3,8 +3,8 @@
 import { createPersistedStore } from "./persisted-store";
 
 /**
- * Basket, saved items and links to past orders, kept in this browser until
- * customers can sign in. Components only use what this file exports.
+ * Basket, saved items and links to orders placed without signing in, kept in
+ * this browser. Components only use what this file exports.
  */
 export type BasketLine = { slug: string; option: string; qty: number };
 export type OrderLink = { token: string; id: number; total: number };
@@ -62,8 +62,8 @@ export function toggleSaved(slug: string) {
   });
 }
 
-/** Empties the basket and remembers the order's link. */
-export function finishOrder(order: OrderLink) {
+/** Empties the basket and remembers the order's link. Null when the customer's account has it. */
+export function finishOrder(order: OrderLink | null) {
   const { saved, orders } = store.get();
-  store.set({ saved, basket: [], orders: [order, ...orders.filter((o) => o.token !== order.token)].slice(0, 50) });
+  store.set({ saved, basket: [], orders: order ? [order, ...orders.filter((o) => o.token !== order.token)].slice(0, 50) : orders });
 }

@@ -24,6 +24,9 @@ export type PlacedOrder = {
   lines: PlacedLine[];
 };
 
+/** A line in the signed-in customer's list. The total includes delivery. */
+export type MyOrder = { id: number; token: string; status: OrderStatus; total: number; date: string };
+
 /** What the studio sees. */
 export type LiveOrder = PlacedOrder & { phone: string; address: string; note: string };
 

@@ -21,12 +21,12 @@ Next.js 16 (Cache Components), React 19, Tailwind 4, Neon Postgres, hosted on Ve
 - Payment numbers, contact details and delivery fees by location are set at `/studio/settings` and stored in `shop_settings` (`src/lib/settings.ts`). Everything there is public. Places not listed have their fee agreed by phone.
 - After changing `db/schema.sql`, run `npm run db:setup` on the database before deploying code that needs it.
 - Staff sign in with their own accounts (`staff` table). Roles and what they can do are in `src/lib/studio/access.ts`. Owners add people under Users, Team, which makes a one-time `/join/[token]` link.
+- Customers can sign in with Google (button on `/sign-in`, One Tap on shop pages). `src/lib/customer.ts` holds the session and `customer-actions.ts` checks Google's token. It is separate from staff sign-in: own `customers` table and cookie. Needs `GOOGLE_CLIENT_ID` at build time; ordering as a guest always works.
 - New orders are announced by email (Resend) and browser push (`src/lib/studio/notify.ts`, `public/studio-sw.js`) to staff whose role handles orders. Each person sets theirs under My account.
 - Sales figures, customers and finances in the studio are still samples (`src/lib/studio/sample.ts`).
 - The shared login from the `STUDIO_TEST_` variables only sets up the first owner. It is refused once an owner has an active account.
 
 ## Still to do
-1. Google sign-in and One Tap for customers. Waiting for a Google Cloud OAuth client.
-2. Automatic mobile money through a payment provider.
-3. Connect Vercel previews to a separate Neon branch, so testing can't change the real shop.
-4. Real sales figures, customers and finances in the studio.
+1. Automatic mobile money through a payment provider.
+2. Connect Vercel previews to a separate Neon branch, so testing can't change the real shop.
+3. Real sales figures, customers and finances in the studio.

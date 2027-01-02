@@ -1,5 +1,6 @@
 import { Heart, Package } from "lucide-react";
 import Link from "next/link";
+import { AccountLink } from "./account-link";
 import { BasketLink } from "./basket-link";
 import { Logo } from "./logo";
 import { SearchBox } from "./search-box";
@@ -26,9 +27,7 @@ export function Header() {
             <Package className="size-5" />
           </Link>
           <BasketLink />
-          <Link href="/sign-in" className="grid h-11 place-items-center whitespace-nowrap rounded-full bg-brand px-5 font-bold text-white hover:bg-brand-deep">
-            Sign in
-          </Link>
+          <AccountLink />
         </div>
       </div>
     </header>

@@ -1,4 +1,4 @@
--- Products, stock, orders, shop settings and staff. Safe to run more than once.
+-- Products, stock, orders, shop settings, staff and customers. Safe to run more than once.
 -- Statements are separated by a blank line: scripts/db-setup.mjs relies on it.
 
 create table if not exists products (
@@ -101,3 +101,23 @@ create table if not exists push_subscriptions (
   auth text not null,
   created_at timestamptz not null default now()
 );
+
+-- Shoppers who signed in with Google. Never mixed with staff.
+create table if not exists customers (
+  id uuid primary key default gen_random_uuid(),
+  -- Google's permanent ID for the person.
+  google_id text not null unique,
+  email text not null,
+  name text not null check (name <> ''),
+  -- From their latest order, to fill in checkout.
+  phone text not null default '',
+  area text not null default '',
+  address text not null default '',
+  last_sign_in timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+-- Null for orders placed without signing in.
+alter table orders add column if not exists customer_id uuid references customers (id) on delete set null;
+
+create index if not exists orders_customer on orders (customer_id, id desc);

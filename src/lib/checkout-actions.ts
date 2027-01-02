@@ -4,6 +4,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { refresh, updateTag } from "next/cache";
 import { after } from "next/server";
+import { currentCustomer } from "./customer";
 import { PRODUCTS_TAG, SETTINGS_TAG, UUID, readSettings, sql } from "./db";
 import { PAY_METHODS, ugandanMobile, type CheckoutInput } from "./orders";
 import { feeFor } from "./settings";
@@ -11,7 +12,7 @@ import { siteOrigin } from "./studio/guard";
 import { announceOrder } from "./studio/notify";
 import type { ProductOption } from "./types";
 
-type Placed = { token: string; id: number; error?: undefined } | { error: string };
+type Placed = { token: string; id: number; inAccount: boolean; error?: undefined } | { error: string };
 
 const FAILED = { error: "Your order didn't go through. Check your connection and try again." };
 const PER_PHONE = 5;
@@ -42,8 +43,9 @@ export async function placeOrder(input: CheckoutInput): Promise<Placed> {
   if (lines.some((l) => typeof l?.slug !== "string" || typeof l.option !== "string" || !Number.isInteger(l.qty) || l.qty < 1 || l.qty > 99)) return FAILED;
 
   try {
-    const [earlier] = await sql`select id::int, token from orders where request_id = ${input.requestId}::uuid`;
-    if (earlier) return { id: earlier.id, token: earlier.token };
+    const [earlier] = await sql`select id::int, token, customer_id is not null as "inAccount" from orders where request_id = ${input.requestId}::uuid`;
+    if (earlier) return { id: earlier.id, token: earlier.token, inAccount: earlier.inAccount };
+    const customer = await currentCustomer();
 
     const address_ = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "";
     // Only a keyed fingerprint is stored, never the address itself.
@@ -94,8 +96,8 @@ export async function placeOrder(input: CheckoutInput): Promise<Placed> {
         where not p.hidden order by p.slug for update of p
       ),
       placed as (
-        insert into orders (token, request_id, source, name, phone, area, address, note, payment, total, delivery, lines)
-        select ${randomUUID()}::uuid, ${input.requestId}::uuid, ${source}::text, ${name}::text, ${phone}::text, ${area}::text, ${address}::text, ${note}::text, ${input.payment}::text, ${total}::int, ${delivery}::int, ${json}::jsonb
+        insert into orders (token, request_id, source, name, phone, area, address, note, payment, total, delivery, lines, customer_id)
+        select ${randomUUID()}::uuid, ${input.requestId}::uuid, ${source}::text, ${name}::text, ${phone}::text, ${area}::text, ${address}::text, ${note}::text, ${input.payment}::text, ${total}::int, ${delivery}::int, ${json}::jsonb, ${customer?.id ?? null}::uuid
         where (select count(*) from locked where stock >= qty and price = asked) = (select count(*) from wanted)
         on conflict (request_id) do nothing
         returning id, token
@@ -108,6 +110,10 @@ export async function placeOrder(input: CheckoutInput): Promise<Placed> {
       logged as (
         insert into stock_movements (slug, name, change, reason)
         select t.slug, t.name, -t.qty, 'Order EH-' || placed.id from taken t, placed
+      ),
+      remembered as (
+        update customers c set name = ${name}::text, phone = ${phone}::text, area = ${area}::text, address = ${address}::text
+        from placed where c.id = ${customer?.id ?? null}::uuid
       )
       select id::int, token, exists (select 1 from taken where stock = 0) as emptied from placed`;
     if (placed) {
@@ -115,11 +121,11 @@ export async function placeOrder(input: CheckoutInput): Promise<Placed> {
       const origin = await siteOrigin();
       // Runs once the shopper has their answer, so a slow alert can't hold up an order.
       after(() => announceOrder({ id: placed.id, name, area, payment: input.payment, total, delivery, lines: full }, origin));
-      return { id: placed.id, token: placed.token };
+      return { id: placed.id, token: placed.token, inAccount: !!customer };
     }
     // Either the same attempt arrived twice, or someone else took the stock first.
-    const [twin] = await sql`select id::int, token from orders where request_id = ${input.requestId}::uuid`;
-    if (twin) return { id: twin.id, token: twin.token };
+    const [twin] = await sql`select id::int, token, customer_id is not null as "inAccount" from orders where request_id = ${input.requestId}::uuid`;
+    if (twin) return { id: twin.id, token: twin.token, inAccount: twin.inAccount };
     updateTag(PRODUCTS_TAG);
     return { error: "Someone just bought one of these items. Check your basket and try again." };
   } catch (error) {

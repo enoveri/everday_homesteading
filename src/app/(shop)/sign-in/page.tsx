@@ -1,14 +1,25 @@
 import type { Metadata } from "next";
+import { GoogleButton } from "@/components/google-sign-in";
 import { SignInForm } from "@/components/sign-in-form";
+import { googleClientId } from "@/lib/customer";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage() {
+  const clientId = googleClientId();
   return (
     <div className="wrap max-w-lg py-16">
       <h1 className="text-4xl font-extrabold tracking-[-0.04em] md:text-5xl">Sign in</h1>
-      <p className="mt-3 text-lg text-muted">For the shop team. Customer accounts are coming.</p>
-      <SignInForm />
+      {clientId && (
+        <>
+          <p className="mb-6 mt-3 text-lg text-muted">See your past orders and check out faster. You can also order without an account.</p>
+          <GoogleButton clientId={clientId} />
+        </>
+      )}
+      <section className={clientId ? "mt-8 border-t border-line pt-8" : "mt-3"}>
+        <h2 className="text-xl font-bold">For the shop team</h2>
+        <SignInForm />
+      </section>
     </div>
   );
 }
