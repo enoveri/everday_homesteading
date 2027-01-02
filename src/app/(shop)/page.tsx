@@ -4,6 +4,7 @@ import { DepartmentCard } from "@/components/department-card";
 import { DepartmentPicker } from "@/components/department-picker";
 import { EditCard } from "@/components/edit-card";
 import { Hero } from "@/components/hero";
+import { InstallApp } from "@/components/install-app";
 import { ProductCard } from "@/components/product-card";
 import { Shelf } from "@/components/shelf";
 import { byDepartment, departments, edits, essentials, heroSlides } from "@/lib/catalogue";
@@ -28,6 +29,7 @@ export default async function Home() {
         <Shelf title="Walk the aisles" href="/departments">
           {departments.map((d) => <DepartmentCard key={d.slug} department={d} products={products} />)}
         </Shelf>
+        <InstallApp />
         <DepartmentPicker
           items={departments.map((d) => ({
             slug: d.slug,

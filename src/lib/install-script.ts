@@ -1,0 +1,2 @@
+/** Runs before React, as browsers can offer installing before the page is ready. The shop and the studio are separate apps, so it notes which one. */
+export const catchInstall = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.installEvent={event:e,app:location.pathname.split("/")[1]==="studio"?"studio":"shop"};dispatchEvent(new Event("installchange"))});addEventListener("appinstalled",function(){window.installEvent=null;dispatchEvent(new Event("installchange"))})`;

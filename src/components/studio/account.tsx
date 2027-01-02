@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { install, useInstall } from "@/lib/install";
 import { can, type StudioUser } from "@/lib/studio/access";
 import { changePassword, setOrderEmails } from "@/lib/studio/actions";
 import { removePush, savePush } from "@/lib/studio/push-actions";
@@ -24,10 +25,38 @@ export function Account({ user, pushKey, emailReady, devices }: { user: StudioUs
             </div>
           </Panel>
         )}
+        <InstallStudio />
         {!user.shared && <Password />}
       </div>
     </div>
   );
+}
+
+function InstallStudio() {
+  const how = useInstall();
+  if (!how) return null;
+  return (
+    <Panel title="Studio app">
+      <Row title="Install the studio" text={how === "iphone" ? "Tap Share in your browser, then choose \"Add to Home Screen\"." : "Open it from your home screen or desktop, like any other app."} error="">
+        {how === "button" && <button type="button" onClick={install} className={button.primary}>Install</button>}
+      </Row>
+    </Panel>
+  );
+}
+
+/** The studio's own worker. Asking by address could return the shop's, which covers the whole site. */
+const studioWorker = async () => (await navigator.serviceWorker.getRegistrations()).find((r) => new URL(r.scope).pathname === "/studio");
+
+/** Notifications can only be turned on once the worker is running. */
+function running(registration: ServiceWorkerRegistration) {
+  const worker = registration.installing ?? registration.waiting;
+  if (registration.active || !worker) return;
+  return new Promise<void>((resolve, reject) => {
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "activated") resolve();
+      if (worker.state === "redundant") reject(new Error("The worker didn't start"));
+    });
+  });
 }
 
 function Row({ title, text, error, children }: { title: string; text: string; error: string; children?: React.ReactNode }) {
@@ -52,7 +81,7 @@ function BrowserAlerts({ pushKey, devices }: { pushKey: string | null; devices: 
     let current = true;
     (async () => {
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "unsupported" as const;
-      const registration = await navigator.serviceWorker.getRegistration("/studio");
+      const registration = await studioWorker();
       const subscription = await registration?.pushManager.getSubscription();
       return subscription && Notification.permission === "granted" && devices.includes(subscription.endpoint) ? ("on" as const) : ("off" as const);
     })()
@@ -66,8 +95,8 @@ function BrowserAlerts({ pushKey, devices }: { pushKey: string | null; devices: 
       setError("");
       try {
         if ((await Notification.requestPermission()) !== "granted") return setError("Notifications are blocked. Allow them for this site in your browser's settings, then try again.");
-        await navigator.serviceWorker.register("/studio-sw.js", { scope: "/studio" });
-        const registration = await navigator.serviceWorker.ready;
+        const registration = await navigator.serviceWorker.register("/studio-sw.js", { scope: "/studio" });
+        await running(registration);
         const subscription = (await registration.pushManager.getSubscription()) ?? (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKey! }));
         const { endpoint, keys } = subscription.toJSON();
         const result = await savePush(endpoint!, keys!.p256dh, keys!.auth);
@@ -80,7 +109,7 @@ function BrowserAlerts({ pushKey, devices }: { pushKey: string | null; devices: 
   const turnOff = () =>
     start(async () => {
       try {
-        const registration = await navigator.serviceWorker.getRegistration("/studio");
+        const registration = await studioWorker();
         const subscription = await registration?.pushManager.getSubscription();
         if (subscription) {
           const result = await removePush(subscription.endpoint);

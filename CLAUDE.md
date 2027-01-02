@@ -24,6 +24,7 @@ Next.js 16 (Cache Components), React 19, Tailwind 4, Neon Postgres, hosted on Ve
 - The CEO signs up with the `CEO_EMAIL` address at `/sign-in/link`, which emails a link. Nobody can be made CEO from the studio. The same page resets forgotten passwords (`src/lib/studio/link-actions.ts`).
 - Customers can sign in with Google (button on `/sign-in`, One Tap on shop pages). `src/lib/customer.ts` holds the session and `customer-actions.ts` checks Google's token. It is separate from staff sign-in: own `customers` table and cookie. Needs `GOOGLE_CLIENT_ID` at build time; ordering as a guest always works.
 - New orders are announced by email (Resend) and browser push (`src/lib/studio/notify.ts`, `public/studio-sw.js`) to staff whose role handles orders. Each person sets theirs under My account.
+- The shop and the studio install as two separate apps (`public/*.webmanifest`, `src/lib/install.ts`). `public/shop-sw.js` only shows the offline page and never stores shop pages.
 - Sales figures, customers and finances in the studio are still samples (`src/lib/studio/sample.ts`).
 - The shared login from the `STUDIO_TEST_` variables is refused once the CEO has an active account.
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Hanken_Grotesk } from "next/font/google";
+import { catchInstall } from "@/lib/install-script";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] });
@@ -8,6 +9,7 @@ const baloo = Baloo_2({ variable: "--font-baloo", subsets: ["latin"], weight: "8
 
 export const metadata: Metadata = {
   title: { default: "Everyday Homesteading: the store for everyday living", template: "%s | Everyday Homesteading" },
+  manifest: "/shop.webmanifest",
   description:
     "Homeware, kitchen, beauty, fashion, electronics and more in one basket at Everyday Homesteading.",
 };
@@ -22,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only z-50 rounded-full bg-ink px-5 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           Skip to content
         </a>
+        <script dangerouslySetInnerHTML={{ __html: catchInstall }} />
         {children}
       </body>
     </html>
