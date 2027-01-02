@@ -27,7 +27,7 @@ export async function Footer() {
         <nav aria-label="Your account">
           <h2 className="mb-2 font-bold">Your shop</h2>
           <ul>
-            {[["Offers", "/offers"], ["Basket", "/basket"], ["Saved", "/saved"], ["Orders", "/orders"], ["Your account", "/account"]].map(([label, href]) => (
+            {[["Offers", "/offers"], ["Basket", "/basket"], ["Saved", "/saved"], ["Orders", "/orders"], ["Your account", "/account"], ["Privacy", "/privacy"]].map(([label, href]) => (
               <li key={href}>
                 <Link href={href} className="inline-block py-1.5 text-white/85 hover:text-white hover:underline">{label}</Link>
               </li>
