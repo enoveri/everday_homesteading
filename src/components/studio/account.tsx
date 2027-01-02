@@ -14,9 +14,9 @@ export function Account({ user, pushKey, emailReady, devices }: { user: StudioUs
       <PageHead title="My account" />
       <div className="space-y-3">
         <Panel title={user.name} note={user.shared ? undefined : `${user.email}, ${user.role}`}>
-          {user.shared && <p>This is the temporary shared login. Open Users, then Team, and add yourself as an owner. The shared login stops working once you&apos;ve chosen your password.</p>}
+          {user.shared && <p>This is the temporary shared login. It stops working once the CEO has set up their own account.</p>}
         </Panel>
-        {can(user.role, "orders") && (
+        {can(user.access, "orders") && (
           <Panel title="New order alerts">
             <div className="divide-y divide-line">
               <BrowserAlerts pushKey={pushKey} devices={devices} />

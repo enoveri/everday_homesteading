@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { JoinForm } from "@/components/join-form";
 import { sql } from "@/lib/db";
@@ -20,21 +21,21 @@ export default function JoinPage({ params }: PageProps<"/join/[token]">) {
 async function Join({ params }: Pick<PageProps<"/join/[token]">, "params">) {
   const { token } = await params;
   const [person] = sql
-    ? await sql`select name, email from staff where invite_hash = ${inviteHash(token)} and invite_expires > now() and status <> 'Suspended'`
+    ? await sql`select name, email, role = 'CEO' and status = 'Invited' as "askName" from staff where invite_hash = ${inviteHash(token)} and invite_expires > now() and status <> 'Suspended'`
     : [];
   if (!person) {
     return (
       <>
         <h1 className="text-4xl font-extrabold tracking-[-0.04em]">This link doesn&apos;t work</h1>
-        <p className="mt-3 text-lg text-muted">It has been used or is out of date. Ask an owner for a new one.</p>
+        <p className="mt-3 text-lg text-muted">It has been used or is out of date. <Link href="/sign-in/link" className="font-semibold text-brand underline underline-offset-4">Get a new one</Link></p>
       </>
     );
   }
   return (
     <>
-      <h1 className="text-4xl font-extrabold tracking-[-0.04em]">Hello, {person.name.split(" ")[0]}</h1>
+      <h1 className="text-4xl font-extrabold tracking-[-0.04em]">{person.askName ? "Welcome" : `Hello, ${person.name.split(" ")[0]}`}</h1>
       <p className="mt-3 text-lg text-muted">Choose a password for the studio. You&apos;ll sign in with {person.email}.</p>
-      <JoinForm token={token} email={person.email} />
+      <JoinForm token={token} email={person.email} askName={person.askName} />
     </>
   );
 }

@@ -3,8 +3,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { products as sampleProducts } from "./catalogue";
 import type { LiveOrder, PlacedLine, PlacedOrder } from "./orders";
 import { NO_SETTINGS, type ShopSettings } from "./settings";
-import { can } from "./studio/access";
-import type { Movement, Role, StockItem } from "./studio/types";
+import { can, type Permission } from "./studio/access";
+import type { Movement, StockItem } from "./studio/types";
 import type { Product } from "./types";
 
 /** Server only. Null until DATABASE_URL is set; the app then uses sample data. */
@@ -29,11 +29,11 @@ export async function liveProducts(): Promise<Product[]> {
   return rows.map((r) => ({ ...r, was: r.was ?? undefined, options: r.options ?? undefined })) as Product[];
 }
 
-/** Records for the studio, limited to what the role may see. Callers must check the session first. */
-export async function readInventory(db: NonNullable<typeof sql>, role: Role) {
-  const overview = can(role, "overview");
-  const seesProducts = overview || can(role, "stock");
-  const handlesOrders = can(role, "orders");
+/** Records for the studio, limited to what the person may see. Callers must check the session first. */
+export async function readInventory(db: NonNullable<typeof sql>, access: Permission[]) {
+  const overview = can(access, "overview");
+  const seesProducts = overview || can(access, "stock");
+  const handlesOrders = can(access, "orders");
   const [stock, movements, orders] = await db.transaction([
     db`
       select slug, name, department, aisle, unit, description, price, was, rating, ratings, images, options, cost, stock, reorder_at as "reorderAt", hidden

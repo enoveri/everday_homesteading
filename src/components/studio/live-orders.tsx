@@ -103,10 +103,10 @@ function OrderSheet({ order, onClose }: { order: LiveOrder; onClose: () => void 
       setError(result.error ?? "");
       setAsking(null);
     });
-  const { role } = useStudio();
+  const { access } = useStudio();
   const unpaid = !order.paid && order.payment !== "Cash on delivery";
   const next = ORDER_STEPS[order.status].find((s) => s in LABELS);
-  const undo = ORDER_STEPS[order.status].find((s) => !(s in LABELS) && (s !== "Refunded" || can(role, "refunds")));
+  const undo = ORDER_STEPS[order.status].find((s) => !(s in LABELS) && (s !== "Refunded" || can(access, "refunds")));
   return (
     <Sheet title={orderNumber(order.id)} onClose={onClose}>
       <div className="flex flex-wrap items-center gap-3"><Pill>{order.status}</Pill><span className="text-muted">{longDate(order.date)}, {order.time}</span></div>

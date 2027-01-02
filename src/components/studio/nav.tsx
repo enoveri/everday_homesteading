@@ -36,7 +36,7 @@ export function StudioNav({ user }: { user: StudioUser }) {
   return (
     <aside className="z-30 bg-brand-deep text-white max-lg:sticky max-lg:top-0 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col">
       <div className="flex items-center justify-between px-4 pt-3 lg:p-5">
-        <Link href={homeFor(user.role)} aria-label="Studio home"><Logo light /></Link>
+        <Link href={homeFor(user.access)} aria-label="Studio home"><Logo light /></Link>
         <div className="flex items-center lg:hidden">
           <Link href="/" aria-label="View the shop" className="grid size-11 place-items-center rounded-full hover:bg-white/10"><ExternalLink className="size-5" aria-hidden="true" /></Link>
           <Link href="/studio/account" aria-label="My account" className="grid size-11 place-items-center rounded-full hover:bg-white/10"><CircleUserRound className="size-5" aria-hidden="true" /></Link>
@@ -48,7 +48,7 @@ export function StudioNav({ user }: { user: StudioUser }) {
         </div>
       </div>
       <nav ref={nav} aria-label="Studio" className="no-scrollbar relative flex gap-1 overflow-x-auto px-3 py-2 lg:flex-col">
-        {links.filter((l) => can(user.role, l.need)).map(({ href, label, Icon }) => (
+        {links.filter((l) => can(user.access, l.need)).map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}

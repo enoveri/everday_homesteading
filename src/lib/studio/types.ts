@@ -37,10 +37,11 @@ export type Expense = { id: string; date: string; category: ExpenseCategory; pay
 
 export type Customer = { id: string; name: string; email: string; area: string; joined: string };
 
-export const ROLES = ["Owner", "Manager", "Stock keeper", "Accountant", "Support"] as const;
+/** Highest first. */
+export const ROLES = ["CEO", "App Manager", "Technical Support", "Stock keeper", "Accountant", "Customer Support"] as const;
 export type Role = (typeof ROLES)[number];
 export type StaffStatus = "Active" | "Invited" | "Suspended";
-export type Staff = { id: string; name: string; email: string; role: Role; status: StaffStatus; /** YYYY-MM-DD */ lastSignIn: string | null };
+export type Staff = { id: string; name: string; email: string; role: Role; /** Null means the role's defaults. */ custom: string[] | null; status: StaffStatus; /** YYYY-MM-DD */ lastSignIn: string | null };
 
 export const RANGES = [7, 30, 90] as const;
 export type Range = (typeof RANGES)[number];

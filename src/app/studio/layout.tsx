@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 /**
  * src/proxy.ts turns away visitors without a genuine session. The person and
- * their role are checked here and again in every page and action.
+ * their access are checked here and again in every page and action.
  */
 export default function StudioLayout({ children }: LayoutProps<"/studio">) {
   return (
@@ -27,7 +27,7 @@ export default function StudioLayout({ children }: LayoutProps<"/studio">) {
 async function SignedIn({ children }: { children: React.ReactNode }) {
   const user = await requirePage();
   return (
-    <LiveInventory value={sql ? { ...(await readInventory(sql, user.role)), role: user.role } : null}>
+    <LiveInventory value={sql ? { ...(await readInventory(sql, user.access)), access: user.access } : null}>
       <div className="min-h-dvh lg:pl-64">
         <StudioNav user={user} />
         <main id="main" className="mx-auto max-w-[1400px] px-4 py-6 md:px-8">

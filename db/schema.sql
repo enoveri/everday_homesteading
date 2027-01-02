@@ -78,7 +78,7 @@ create table if not exists staff (
   name text not null check (name <> ''),
   -- Always lower case.
   email text not null unique check (email = lower(email)),
-  role text not null check (role in ('Owner', 'Manager', 'Stock keeper', 'Accountant', 'Support')),
+  role text not null check (role in ('CEO', 'App Manager', 'Technical Support', 'Stock keeper', 'Accountant', 'Customer Support')),
   status text not null default 'Invited' check (status in ('Invited', 'Active', 'Suspended')),
   password_hash text,
   -- Raised with each new password, which signs out older sessions.
@@ -92,6 +92,21 @@ create table if not exists staff (
   created_at timestamptz not null default now(),
   check (status <> 'Active' or password_hash is not null)
 );
+
+-- Brings a staff table made before the CEO hierarchy up to date.
+alter table staff drop constraint if exists staff_role_check;
+
+update staff set role = case role when 'Owner' then 'CEO' when 'Manager' then 'App Manager' else 'Customer Support' end where role in ('Owner', 'Manager', 'Support');
+
+alter table staff add constraint staff_role_check check (role in ('CEO', 'App Manager', 'Technical Support', 'Stock keeper', 'Accountant', 'Customer Support'));
+
+-- What this person can do, when the CEO chose something other than the role's defaults.
+alter table staff add column if not exists access text[];
+
+-- Password links the person asked for themselves, to limit how many are sent.
+alter table staff add column if not exists link_sent timestamptz;
+
+alter table staff add column if not exists links integer not null default 0;
 
 -- Browsers that asked for new-order notifications. No staff_id means the shared login.
 create table if not exists push_subscriptions (

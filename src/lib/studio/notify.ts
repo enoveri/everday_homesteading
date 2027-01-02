@@ -61,13 +61,15 @@ export async function announceOrder(order: NewOrder, origin: string) {
   if (!sql) return;
   try {
     const roles = ACCESS.orders.roles as string[];
+    // Their own access if the CEO chose it, otherwise their role's.
+    const handles = sql`case when access is null or role = 'CEO' then role = any(${roles}) else 'orders' = any(access) end`;
     const [people, devices] = await sql.transaction([
-      sql`select email from staff where status = 'Active' and order_emails and role = any(${roles})`,
-      // A device added with the shared login counts only until the first owner has an account.
+      sql`select email from staff where status = 'Active' and order_emails and ${handles}`,
+      // A device added with the shared login counts only until the CEO has an account.
       sql`
         select p.endpoint, p.p256dh, p.auth from push_subscriptions p left join staff s on s.id = p.staff_id
-        where (s.status = 'Active' and s.role = any(${roles}))
-          or (p.staff_id is null and not exists (select 1 from staff where role = 'Owner' and status = 'Active'))`,
+        where (s.status = 'Active' and ${handles})
+          or (p.staff_id is null and not exists (select 1 from staff where role = 'CEO' and status = 'Active'))`,
     ]);
     const number = orderNumber(order.id);
     const amount = `${money(amountDue(order))}${order.delivery === null ? " plus delivery" : ""}`;

@@ -2,11 +2,12 @@
 
 import { createContext, useContext, useOptimistic, useState, useTransition } from "react";
 import type { LiveOrder } from "@/lib/orders";
+import { defaultAccess, type Permission } from "./access";
 import { changeStock, storeProduct } from "./inventory-actions";
 import { adjustStock, saveProduct, useSample, type ProductDraft, type StudioData } from "./store";
-import type { Movement, Role, StockItem } from "./types";
+import type { Movement, StockItem } from "./types";
 
-type Inventory = { products: StockItem[]; movements: Movement[]; placed: LiveOrder[]; role: Role };
+type Inventory = { products: StockItem[]; movements: Movement[]; placed: LiveOrder[]; access: Permission[] };
 const Live = createContext<Inventory | null>(null);
 
 export const LiveInventory = ({ value, children }: { value: Inventory | null; children: React.ReactNode }) => (
@@ -14,10 +15,10 @@ export const LiveInventory = ({ value, children }: { value: Inventory | null; ch
 );
 
 /** Products, stock and placed orders come from Neon when it is connected; the rest is still sample data. */
-export function useStudio(): StudioData & { live: boolean; placed: LiveOrder[]; role: Role } {
+export function useStudio(): StudioData & { live: boolean; placed: LiveOrder[]; access: Permission[] } {
   const sample = useSample();
   const live = useContext(Live);
-  return live ? { ...sample, ...live, live: true } : { ...sample, placed: [], role: "Owner", live: false };
+  return live ? { ...sample, ...live, live: true } : { ...sample, placed: [], access: defaultAccess("CEO"), live: false };
 }
 
 /** Stock and product changes, saved to Neon or, without it, to this browser. */

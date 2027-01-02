@@ -12,7 +12,7 @@ import { BarList, Spark, TrendChart } from "./charts";
 import { Delta, PageHead, Panel, Pill, RangePicker, Tile, td, th } from "./ui";
 
 export function Overview() {
-  const { range, orders, placed, live: connected, expenses, products, customers, role } = useStudio();
+  const { range, orders, placed, live: connected, expenses, products, customers, access } = useStudio();
   const { now, before } = periods(range);
   const a = summarise(orders, expenses, now);
   const b = summarise(orders, expenses, before);
@@ -33,7 +33,7 @@ export function Overview() {
     { Icon: Truck, n: queue.filter((o) => o.status === "Out for delivery").length, text: "orders out for delivery", href: "/studio/orders", need: "orders" },
     { Icon: PackageX, n: live.filter((p) => p.stock === 0).length, text: "products out of stock", href: "/studio/inventory", need: "stock" },
     { Icon: TriangleAlert, n: live.filter((p) => p.stock > 0 && p.stock <= p.reorderAt).length, text: "products running low", href: "/studio/inventory", need: "stock" },
-  ] satisfies { need: Permission; [key: string]: unknown }[]).filter((t) => can(role, t.need));
+  ] satisfies { need: Permission; [key: string]: unknown }[]).filter((t) => can(access, t.need));
 
   return (
     <>
@@ -73,7 +73,7 @@ export function Overview() {
         </Panel>}
       </div>
       <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel title="Latest orders" flush action={can(role, "orders") && <Link href="/studio/orders" className="font-semibold underline-offset-4 hover:underline">All orders</Link>}>
+        <Panel title="Latest orders" flush action={can(access, "orders") && <Link href="/studio/orders" className="font-semibold underline-offset-4 hover:underline">All orders</Link>}>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="border-b border-line">

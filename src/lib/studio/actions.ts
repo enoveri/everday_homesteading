@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { FAILED, allow, hasOwner, type Result } from "./guard";
+import { FAILED, allow, hasCeo, type Result } from "./guard";
 import { checkPassword, hashPassword, inviteHash, passwordProblem } from "./password";
 import { SESSION_COOKIE, SESSION_SECONDS, SHARED, checkShared, createSession, signInReady } from "./session";
 
@@ -38,7 +38,7 @@ export async function signIn(_: SignInState, form: FormData): Promise<SignInStat
     if (person && right) {
       await sql!`update staff set failed = 0, locked_until = null, last_sign_in = now() where id = ${person.id}::uuid`;
       await startSession(person.id, person.session_version);
-    } else if (checkShared(email, password) && !(await hasOwner())) {
+    } else if (checkShared(email, password) && !(await hasCeo())) {
       await startSession(SHARED, 0);
     } else {
       // Slows down guessing.
@@ -64,14 +64,16 @@ export async function acceptInvite(token: string, _: Result, form: FormData): Pr
   if (problem) return { error: problem };
   if (password !== form.get("again")) return { error: "The two passwords are different." };
   if (!sql || !signInReady() || typeof token !== "string") return FAILED;
+  // Only asked of someone who signed up themselves; for others this is empty and their name stays.
+  const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
   try {
     const hash = await hashPassword(password);
     const [person] = await sql`
-      update staff set password_hash = ${hash}, status = 'Active', session_version = session_version + 1,
+      update staff set password_hash = ${hash}, name = case when role = 'CEO' and status = 'Invited' and ${name} <> '' then ${name} else name end, status = 'Active', session_version = session_version + 1,
         invite_hash = null, invite_expires = null, failed = 0, locked_until = null, last_sign_in = now()
       where invite_hash = ${inviteHash(token)} and invite_expires > now() and status <> 'Suspended'
       returning id::text, session_version`;
-    if (!person) return { error: "This link has been used or is out of date. Ask an owner for a new one." };
+    if (!person) return { error: "This link has been used or is out of date. Ask for a new one on the sign-in page." };
     await startSession(person.id, person.session_version);
   } catch (error) {
     console.error("acceptInvite failed", error);

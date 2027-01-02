@@ -5,7 +5,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
  * date; guard.ts then checks the person is still on the team.
  *
  * The shared login from STUDIO_TEST_EMAIL and STUDIO_TEST_PASSWORD exists to
- * set up the first owner. guard.ts refuses it once an owner has an account.
+ * look around before launch. guard.ts refuses it once the CEO has an account.
  */
 export const SESSION_COOKIE = "studio_session";
 export const SESSION_SECONDS = 8 * 60 * 60;
